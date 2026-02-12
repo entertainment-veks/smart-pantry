@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Pantry</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #43b692 0%, #2d8a6e 100%);
+    color: #fff;
+    padding: 1.2rem 2rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  header h1 { font-size: 1.8rem; font-weight: 700; }
+  header p { opacity: .85; margin-top: .3rem; font-size: .95rem; }
+
+  .container {
+    display: flex;
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+  }
+
+  /* --- Panels --- */
+  .panel {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    padding: 1.5rem;
+  }
+  .panel-left  { flex: 1; min-width: 0; }
+  .panel-right { flex: 1.6; min-width: 0; }
+
+  .panel h2 {
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #555;
+    margin-bottom: 1rem;
+  }
+
+  /* --- Add form --- */
+  .add-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.2rem;
+  }
+  .add-form select, .add-form input {
+    padding: .55rem .75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: .9rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .add-form select:focus, .add-form input:focus {
+    border-color: #43b692;
+  }
+  .add-form select { flex: 1 1 140px; min-width: 0; }
+  .add-form input  { flex: 0 0 60px; text-align: center; }
+  .add-form button {
+    padding: .55rem 1.1rem;
+    background: #43b692;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .2s;
+  }
+  .add-form button:hover { background: #389e7d; }
+
+  /* --- Pantry list --- */
+  .pantry-list { list-style: none; }
+  .pantry-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .6rem .75rem;
+    border-bottom: 1px solid #f0f0f0;
+    transition: background .15s;
+  }
+  .pantry-item:hover { background: #fafafa; }
+  .pantry-item:last-child { border-bottom: none; }
+  .pantry-item .name {
+    font-weight: 500;
+    text-transform: capitalize;
+  }
+  .pantry-item .count {
+    color: #888;
+    font-size: .85rem;
+    margin-left: .5rem;
+  }
+  .pantry-item .remove-btn {
+    background: none;
+    border: none;
+    color: #e74c3c;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0 .3rem;
+    line-height: 1;
+    opacity: .6;
+    transition: opacity .15s;
+  }
+  .pantry-item .remove-btn:hover { opacity: 1; }
+
+  .empty-msg {
+    color: #aaa;
+    text-align: center;
+    padding: 2rem 0;
+    font-size: .95rem;
+  }
+
+  /* --- Recipe cards --- */
+  .recipe-card {
+    border: 1px solid #e8e8e8;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 1rem;
+    transition: box-shadow .2s;
+  }
+  .recipe-card:hover {
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
+  }
+  .recipe-header {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: .5rem;
+  }
+  .recipe-emoji { font-size: 1.8rem; }
+  .recipe-name { font-size: 1.05rem; font-weight: 600; }
+  .recipe-meta {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    font-size: .82rem;
+    color: #888;
+    margin-bottom: .5rem;
+  }
+  .match-badge {
+    display: inline-block;
+    padding: .15rem .55rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: .82rem;
+    color: #fff;
+  }
+  .match-high   { background: #27ae60; }
+  .match-medium { background: #f39c12; }
+  .match-low    { background: #e74c3c; }
+
+  .recipe-desc {
+    font-size: .88rem;
+    color: #666;
+    margin-bottom: .6rem;
+  }
+
+  .ing-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-bottom: .3rem;
+  }
+  .ing-tag {
+    font-size: .78rem;
+    padding: .18rem .5rem;
+    border-radius: 12px;
+    font-weight: 500;
+    text-transform: capitalize;
+  }
+  .ing-have    { background: #d4edda; color: #155724; }
+  .ing-missing { background: #f8d7da; color: #721c24; }
+
+  .recipe-instructions {
+    display: none;
+    margin-top: .6rem;
+    padding-top: .6rem;
+    border-top: 1px solid #f0f0f0;
+    font-size: .85rem;
+    color: #555;
+    white-space: pre-line;
+    line-height: 1.5;
+  }
+  .recipe-card.expanded .recipe-instructions { display: block; }
+
+  .recipe-actions {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-top: .5rem;
+  }
+  .toggle-btn {
+    background: none;
+    border: none;
+    color: #43b692;
+    font-size: .82rem;
+    cursor: pointer;
+    font-weight: 500;
+    padding: 0;
+  }
+  .toggle-btn:hover { text-decoration: underline; }
+  .cook-btn {
+    padding: .35rem .9rem;
+    background: #43b692;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .cook-btn:hover { background: #389e7d; }
+  .cook-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+  }
+
+  /* --- Responsive --- */
+  @media (max-width: 768px) {
+    .container { flex-direction: column; }
+    .panel-left, .panel-right { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>&#127859; Smart Pantry</h1>
+  <p>Add your ingredients and discover what you can cook</p>
+</header>
+
+<div class="container">
+  <!-- LEFT: Pantry -->
+  <div class="panel panel-left">
+    <h2>My Pantry</h2>
+    <form class="add-form" id="addForm">
+      <select id="ingredientSelect"><option value="">Loading...</option></select>
+      <input type="number" id="countInput" min="1" value="1" placeholder="Qty">
+      <button type="submit">Add</button>
+    </form>
+    <ul class="pantry-list" id="pantryList">
+      <li class="empty-msg">Your pantry is empty. Add some ingredients!</li>
+    </ul>
+  </div>
+
+  <!-- RIGHT: Recipes -->
+  <div class="panel panel-right">
+    <h2>Recipe Suggestions</h2>
+    <div id="recipeList">
+      <p class="empty-msg">Add ingredients to see recipe matches.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+
+// --- State ---
+let knownIngredients = [];
+let pantryItems = [];
+let suggestions = [];
+
+// --- Init ---
+async function init() {
+  await loadIngredients();
+  await loadPantry();
+  await loadSuggestions();
+}
+
+// --- API calls ---
+async function loadIngredients() {
+  const res = await fetch(API + '/api/ingredients');
+  knownIngredients = await res.json();
+  renderIngredientSelect();
+}
+
+async function loadPantry() {
+  const res = await fetch(API + '/api/pantry');
+  pantryItems = await res.json();
+  renderPantry();
+}
+
+async function loadSuggestions() {
+  const res = await fetch(API + '/api/recipes/suggest');
+  suggestions = await res.json();
+  renderSuggestions();
+}
+
+async function addItem(name, count) {
+  const res = await fetch(API + '/api/pantry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, count })
+  });
+  pantryItems = await res.json();
+  renderPantry();
+  await loadSuggestions();
+}
+
+async function removeItem(name) {
+  const res = await fetch(API + '/api/pantry/' + encodeURIComponent(name), {
+    method: 'DELETE'
+  });
+  pantryItems = await res.json();
+  renderPantry();
+  await loadSuggestions();
+}
+
+async function cookRecipe(ingredients) {
+  const res = await fetch(API + '/api/pantry/cook', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ingredients })
+  });
+  pantryItems = await res.json();
+  renderPantry();
+  await loadSuggestions();
+}
+
+// --- Render ---
+function renderIngredientSelect() {
+  const sel = document.getElementById('ingredientSelect');
+  sel.innerHTML = '<option value="">Select ingredient...</option>';
+  for (const ing of knownIngredients) {
+    const opt = document.createElement('option');
+    opt.value = ing.name;
+    opt.textContent = ing.name.charAt(0).toUpperCase() + ing.name.slice(1);
+    sel.appendChild(opt);
+  }
+}
+
+function renderPantry() {
+  const list = document.getElementById('pantryList');
+  if (!pantryItems || pantryItems.length === 0) {
+    list.innerHTML = '<li class="empty-msg">Your pantry is empty. Add some ingredients!</li>';
+    return;
+  }
+  list.innerHTML = '';
+  for (const item of pantryItems) {
+    const li = document.createElement('li');
+    li.className = 'pantry-item';
+    li.innerHTML = `
+      <span><span class="name">${esc(item.name)}</span><span class="count">&times;${item.count}</span></span>
+      <button class="remove-btn" title="Remove">&times;</button>
+    `;
+    li.querySelector('.remove-btn').addEventListener('click', () => removeItem(item.name));
+    list.appendChild(li);
+  }
+}
+
+function renderSuggestions() {
+  const container = document.getElementById('recipeList');
+  if (!suggestions || suggestions.length === 0) {
+    container.innerHTML = '<p class="empty-msg">No recipes found.</p>';
+    return;
+  }
+  container.innerHTML = '';
+  for (const s of suggestions) {
+    const r = s.recipe;
+    const pct = Math.round(s.matchPercent);
+    const matchClass = pct >= 100 ? 'match-high' : pct >= 40 ? 'match-medium' : 'match-low';
+
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+
+    let haveTags = '';
+    for (const ing of (s.haveIngredients || [])) {
+      haveTags += `<span class="ing-tag ing-have">${esc(ing.name)} &times;${ing.count}</span>`;
+    }
+    let missTags = '';
+    for (const ing of (s.missingIngredients || [])) {
+      missTags += `<span class="ing-tag ing-missing">${esc(ing.name)} &times;${ing.count}</span>`;
+    }
+
+    const canCook = pct === 100;
+    card.innerHTML = `
+      <div class="recipe-header">
+        <span class="recipe-emoji">${r.imageEmoji}</span>
+        <span class="recipe-name">${esc(r.name)}</span>
+        <span class="match-badge ${matchClass}">${pct}%</span>
+      </div>
+      <div class="recipe-meta">
+        <span>&#9201; ${r.cookTimeMin} min</span>
+      </div>
+      <div class="recipe-desc">${esc(r.description)}</div>
+      <div class="ing-list">${haveTags}${missTags}</div>
+      <div class="recipe-actions">
+        <button class="toggle-btn">Show instructions</button>
+        <button class="cook-btn" ${canCook ? '' : 'disabled'}>${canCook ? 'Cook!' : 'Missing items'}</button>
+      </div>
+      <div class="recipe-instructions">${esc(r.instructions)}</div>
+    `;
+
+    card.querySelector('.toggle-btn').addEventListener('click', function() {
+      const expanded = card.classList.toggle('expanded');
+      this.textContent = expanded ? 'Hide instructions' : 'Show instructions';
+    });
+
+    card.querySelector('.cook-btn').addEventListener('click', function() {
+      if (!canCook) return;
+      cookRecipe(r.ingredients);
+    });
+
+    container.appendChild(card);
+  }
+}
+
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// --- Form ---
+document.getElementById('addForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const sel = document.getElementById('ingredientSelect');
+  const countInput = document.getElementById('countInput');
+  const name = sel.value.trim();
+  const count = parseInt(countInput.value, 10);
+  if (!name || !count || count < 1) return;
+  addItem(name, count);
+  sel.value = '';
+  countInput.value = '1';
+});
+
+init();
+</script>
+</body>
+</html>

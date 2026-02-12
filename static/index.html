@@ -185,6 +185,7 @@
   }
   .ing-have    { background: #d4edda; color: #155724; }
   .ing-missing { background: #f8d7da; color: #721c24; }
+  .ing-sale    { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
 
   .recipe-instructions {
     display: none;
@@ -519,13 +520,24 @@ const API = '';
 let knownIngredients = [];
 let pantryItems = [];
 let suggestions = [];
+let currentDiscounts = [];
 
 // --- Init ---
 async function init() {
   await loadIngredients();
   await loadPantry();
+  await loadDiscounts();
   await loadSuggestions();
   checkScanAvailable();
+}
+
+async function loadDiscounts() {
+  try {
+    const res = await fetch(API + '/api/discounts');
+    currentDiscounts = await res.json();
+  } catch(e) {
+    currentDiscounts = [];
+  }
 }
 
 // --- API calls ---
@@ -630,7 +642,13 @@ function renderSuggestions() {
     }
     let missTags = '';
     for (const ing of (s.missingIngredients || [])) {
-      missTags += `<span class="ing-tag ing-missing">${esc(ing.name)} &times;${ing.count}</span>`;
+      const disc = currentDiscounts.find(d => d.name === ing.name);
+      if (disc) {
+        const label = disc.mechanism || 'On Sale';
+        missTags += `<span class="ing-tag ing-sale">${esc(ing.name)} &times;${ing.count} &#127991; ${esc(label)}</span>`;
+      } else {
+        missTags += `<span class="ing-tag ing-missing">${esc(ing.name)} &times;${ing.count}</span>`;
+      }
     }
 
     const canCook = pct === 100;

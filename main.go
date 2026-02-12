@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -10,6 +11,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"inovation-pantry/internal/discount"
 	"inovation-pantry/internal/handlers"
 	"inovation-pantry/internal/models"
 	"inovation-pantry/internal/store"
@@ -43,6 +45,15 @@ func main() {
 	pantryH := &handlers.PantryHandler{Store: s, APIKey: apiKey}
 	recipeH := &handlers.RecipeHandler{Store: s}
 
+	// Initialize AH discount fetcher
+	ingredientNames := make([]string, len(ingredients))
+	for i, ing := range ingredients {
+		ingredientNames[i] = ing.Name
+	}
+	df := discount.NewFetcher(ingredientNames, recipes, apiKey)
+	go df.Start(context.Background())
+	discountH := &handlers.DiscountHandler{Fetcher: df}
+
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
@@ -58,6 +69,7 @@ func main() {
 		r.Get("/ingredients", recipeH.Ingredients)
 		r.Get("/recipes", recipeH.List)
 		r.Get("/recipes/suggest", recipeH.Suggest)
+		r.Get("/discounts", discountH.List)
 	})
 
 	// Serve static files

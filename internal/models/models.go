@@ -36,3 +36,10 @@ type ScanResult struct {
 	Recognized   []Ingredient `json:"recognized"`
 	Unrecognized []string     `json:"unrecognized"`
 }
+
+type Discount struct {
+	Name      string  `json:"name"`
+	Mechanism string  `json:"mechanism"`
+	PriceNow  float64 `json:"priceNow"`
+	PriceWas  float64 `json:"priceWas"`
+}

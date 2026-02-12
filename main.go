@@ -36,7 +36,11 @@ func main() {
 	ingredients := loadJSON[models.KnownIngredient]("ingredients.json", "ingredients")
 	s := store.New(pantryItems, recipes, ingredients)
 
-	pantryH := &handlers.PantryHandler{Store: s}
+	apiKey := os.Getenv("ANTHROPIC_API_KEY")
+	if apiKey == "" {
+		log.Println("Warning: ANTHROPIC_API_KEY not set, photo scanning disabled")
+	}
+	pantryH := &handlers.PantryHandler{Store: s, APIKey: apiKey}
 	recipeH := &handlers.RecipeHandler{Store: s}
 
 	r := chi.NewRouter()
@@ -49,6 +53,7 @@ func main() {
 		r.Post("/pantry", pantryH.Add)
 		r.Post("/pantry/cook", pantryH.Cook)
 		r.Delete("/pantry/{name}", pantryH.Remove)
+		r.Post("/pantry/scan", pantryH.Scan)
 
 		r.Get("/ingredients", recipeH.Ingredients)
 		r.Get("/recipes", recipeH.List)

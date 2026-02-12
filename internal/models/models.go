@@ -31,3 +31,8 @@ type SuggestedRecipe struct {
 	HaveIngredients    []Ingredient `json:"haveIngredients"`
 	MissingIngredients []Ingredient `json:"missingIngredients"`
 }
+
+type ScanResult struct {
+	Recognized   []Ingredient `json:"recognized"`
+	Unrecognized []string     `json:"unrecognized"`
+}

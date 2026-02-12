@@ -231,6 +231,235 @@
     cursor: not-allowed;
   }
 
+  /* --- Scan button --- */
+  .scan-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    width: 100%;
+    padding: .6rem;
+    margin-bottom: 1.2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .scan-btn:hover { opacity: .9; }
+  .scan-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .scan-btn .icon { font-size: 1.1rem; }
+
+  /* --- Modal overlay --- */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.2);
+    width: 94%;
+    max-width: 600px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .modal-header h3 { font-size: 1.1rem; font-weight: 700; }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: #888;
+    line-height: 1;
+  }
+  .modal-close:hover { color: #333; }
+
+  .modal-section { margin-bottom: 1rem; }
+  .modal-section h4 {
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #888;
+    margin-bottom: .5rem;
+  }
+
+  .scan-item {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .45rem 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .scan-item:last-child { border-bottom: none; }
+  .scan-item label {
+    flex: 1;
+    font-weight: 500;
+    text-transform: capitalize;
+    cursor: pointer;
+  }
+  .scan-item .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+  }
+  .scan-item .qty-controls button {
+    width: 24px;
+    height: 24px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #f9f9f9;
+    cursor: pointer;
+    font-size: .85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scan-item .qty-controls button:hover { background: #eee; }
+  .scan-item .qty-controls span {
+    width: 28px;
+    text-align: center;
+    font-weight: 600;
+    font-size: .9rem;
+  }
+
+  .unrecognized-item {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .45rem 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .unrecognized-item:last-child { border-bottom: none; }
+  .unrecognized-item .original-name {
+    flex: 0 0 auto;
+    max-width: 120px;
+    font-size: .82rem;
+    color: #555;
+    font-style: italic;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .unrecognized-item .arrow { color: #aaa; flex-shrink: 0; }
+  .unrec-controls {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  .unrec-controls select {
+    flex: 1;
+    min-width: 0;
+    padding: .35rem .3rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: .8rem;
+  }
+  .unrec-controls .qty-controls {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+  }
+  .unrec-controls .qty-controls button {
+    width: 24px;
+    height: 24px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #f9f9f9;
+    cursor: pointer;
+    font-size: .85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .unrec-controls .qty-controls button:hover { background: #eee; }
+  .unrec-controls .qty-controls span {
+    width: 28px;
+    text-align: center;
+    font-weight: 600;
+    font-size: .9rem;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: .75rem;
+    margin-top: 1rem;
+  }
+  .modal-actions button {
+    flex: 1;
+    padding: .6rem;
+    border: none;
+    border-radius: 8px;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: #43b692;
+    color: #fff;
+    transition: background .2s;
+  }
+  .btn-primary:hover { background: #389e7d; }
+  .btn-secondary {
+    background: #e8e8e8;
+    color: #555;
+    transition: background .2s;
+  }
+  .btn-secondary:hover { background: #ddd; }
+
+  .scan-loading {
+    text-align: center;
+    padding: 2rem;
+    color: #888;
+  }
+  .scan-loading .spinner {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border: 3px solid #e0e0e0;
+    border-top-color: #667eea;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin-bottom: .5rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .scan-error {
+    text-align: center;
+    padding: 1.5rem;
+    color: #e74c3c;
+    font-size: .9rem;
+  }
+
+  .scan-empty {
+    text-align: center;
+    padding: 1.5rem;
+    color: #aaa;
+    font-size: .9rem;
+  }
+
   /* --- Responsive --- */
   @media (max-width: 768px) {
     .container { flex-direction: column; }
@@ -254,6 +483,10 @@
       <input type="number" id="countInput" min="1" value="1" placeholder="Qty">
       <button type="submit">Add</button>
     </form>
+    <button class="scan-btn" id="scanBtn" style="display:none" onclick="document.getElementById('photoInput').click()">
+      <span class="icon">&#128247;</span> Scan Photo
+    </button>
+    <input type="file" id="photoInput" accept="image/*" hidden>
     <ul class="pantry-list" id="pantryList">
       <li class="empty-msg">Your pantry is empty. Add some ingredients!</li>
     </ul>
@@ -265,6 +498,17 @@
     <div id="recipeList">
       <p class="empty-msg">Add ingredients to see recipe matches.</p>
     </div>
+  </div>
+</div>
+
+<!-- Scan Results Modal -->
+<div class="modal-overlay" id="scanModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Scan Results</h3>
+      <button class="modal-close" id="scanModalClose">&times;</button>
+    </div>
+    <div id="scanModalBody"></div>
   </div>
 </div>
 
@@ -281,6 +525,7 @@ async function init() {
   await loadIngredients();
   await loadPantry();
   await loadSuggestions();
+  checkScanAvailable();
 }
 
 // --- API calls ---
@@ -438,6 +683,169 @@ document.getElementById('addForm').addEventListener('submit', function(e) {
   addItem(name, count);
   sel.value = '';
   countInput.value = '1';
+});
+
+// --- Scan Photo ---
+let scanResults = null;
+
+async function checkScanAvailable() {
+  try {
+    const res = await fetch(API + '/api/pantry/scan', { method: 'POST' });
+    // If we get 503 (not configured), hide the button; otherwise show it
+    if (res.status !== 503) {
+      document.getElementById('scanBtn').style.display = '';
+    }
+  } catch (e) {
+    // scan not available, keep hidden
+  }
+}
+
+document.getElementById('photoInput').addEventListener('change', async function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const modal = document.getElementById('scanModal');
+  const body = document.getElementById('scanModalBody');
+  modal.classList.add('active');
+  body.innerHTML = '<div class="scan-loading"><div class="spinner"></div><div>Analyzing photo...</div></div>';
+
+  const formData = new FormData();
+  formData.append('photo', file);
+
+  try {
+    const res = await fetch(API + '/api/pantry/scan', { method: 'POST', body: formData });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Unknown error' }));
+      body.innerHTML = `<div class="scan-error">${esc(err.error || 'Failed to scan photo')}</div>
+        <div class="modal-actions"><button class="btn-secondary" onclick="closeScanModal()">Close</button></div>`;
+      return;
+    }
+    scanResults = await res.json();
+    renderScanResults();
+  } catch (err) {
+    body.innerHTML = `<div class="scan-error">Network error. Please try again.</div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeScanModal()">Close</button></div>`;
+  }
+
+  // Reset file input so the same file can be selected again
+  e.target.value = '';
+});
+
+function renderScanResults() {
+  const body = document.getElementById('scanModalBody');
+  const recognized = scanResults.recognized || [];
+  const unrecognized = scanResults.unrecognized || [];
+
+  if (recognized.length === 0 && unrecognized.length === 0) {
+    body.innerHTML = `<div class="scan-empty">No ingredients detected in the photo.</div>
+      <div class="modal-actions"><button class="btn-secondary" onclick="closeScanModal()">Close</button></div>`;
+    return;
+  }
+
+  let html = '';
+
+  if (recognized.length > 0) {
+    html += '<div class="modal-section"><h4>Recognized</h4>';
+    recognized.forEach((item, i) => {
+      html += `<div class="scan-item">
+        <input type="checkbox" id="scan-rec-${i}" checked>
+        <label for="scan-rec-${i}">${esc(item.name)}</label>
+        <div class="qty-controls">
+          <button type="button" onclick="adjustScanQty(${i}, -1)">-</button>
+          <span id="scan-qty-${i}">${item.count}</span>
+          <button type="button" onclick="adjustScanQty(${i}, 1)">+</button>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  if (unrecognized.length > 0) {
+    html += '<div class="modal-section"><h4>Not Recognized</h4>';
+    unrecognized.forEach((item, i) => {
+      html += `<div class="unrecognized-item">
+        <span class="original-name" title="${esc(item)}">"${esc(item)}"</span>
+        <span class="arrow">&#8594;</span>
+        <div class="unrec-controls">
+          <select id="scan-unrec-${i}">
+            <option value="">Skip</option>`;
+      for (const ing of knownIngredients) {
+        html += `<option value="${esc(ing.name)}">${esc(ing.name.charAt(0).toUpperCase() + ing.name.slice(1))}</option>`;
+      }
+      html += `</select>
+          <div class="qty-controls">
+            <button type="button" onclick="adjustUnrecQty(${i}, -1)">-</button>
+            <span id="scan-unrec-qty-${i}">1</span>
+            <button type="button" onclick="adjustUnrecQty(${i}, 1)">+</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  html += `<div class="modal-actions">
+    <button class="btn-primary" onclick="addScanItems()">Add to Pantry</button>
+    <button class="btn-secondary" onclick="closeScanModal()">Cancel</button>
+  </div>`;
+
+  body.innerHTML = html;
+}
+
+function adjustScanQty(index, delta) {
+  const el = document.getElementById('scan-qty-' + index);
+  let val = parseInt(el.textContent, 10) + delta;
+  if (val < 1) val = 1;
+  el.textContent = val;
+  scanResults.recognized[index].count = val;
+}
+
+function adjustUnrecQty(index, delta) {
+  const el = document.getElementById('scan-unrec-qty-' + index);
+  let val = parseInt(el.textContent, 10) + delta;
+  if (val < 1) val = 1;
+  el.textContent = val;
+}
+
+async function addScanItems() {
+  const recognized = scanResults.recognized || [];
+  const unrecognized = scanResults.unrecognized || [];
+  const items = [];
+
+  // Collect checked recognized items
+  recognized.forEach((item, i) => {
+    const cb = document.getElementById('scan-rec-' + i);
+    if (cb && cb.checked) {
+      const qty = parseInt(document.getElementById('scan-qty-' + i).textContent, 10);
+      items.push({ name: item.name, count: qty });
+    }
+  });
+
+  // Collect assigned unrecognized items
+  unrecognized.forEach((item, i) => {
+    const sel = document.getElementById('scan-unrec-' + i);
+    if (sel && sel.value) {
+      const qty = parseInt(document.getElementById('scan-unrec-qty-' + i).textContent, 10);
+      items.push({ name: sel.value, count: qty });
+    }
+  });
+
+  // Add each item
+  for (const item of items) {
+    await addItem(item.name, item.count);
+  }
+
+  closeScanModal();
+}
+
+function closeScanModal() {
+  document.getElementById('scanModal').classList.remove('active');
+  scanResults = null;
+}
+
+document.getElementById('scanModalClose').addEventListener('click', closeScanModal);
+document.getElementById('scanModal').addEventListener('click', function(e) {
+  if (e.target === this) closeScanModal();
 });
 
 init();

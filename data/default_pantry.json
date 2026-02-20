@@ -1,0 +1,13 @@
+[
+  { "name": "pasta",     "count": 400, "unit": "g"   },
+  { "name": "rice",      "count": 300, "unit": "g"   },
+  { "name": "eggs",      "count": 6,   "unit": "pcs" },
+  { "name": "tomato",    "count": 4,   "unit": "pcs" },
+  { "name": "onion",     "count": 3,   "unit": "pcs" },
+  { "name": "garlic",    "count": 5,   "unit": "pcs" },
+  { "name": "olive oil", "count": 200, "unit": "ml"  },
+  { "name": "butter",    "count": 100, "unit": "g"   },
+  { "name": "salt",      "count": 10,  "unit": "tsp" },
+  { "name": "pepper",    "count": 5,   "unit": "tsp" },
+  { "name": "cheese",    "count": 150, "unit": "g"   }
+]

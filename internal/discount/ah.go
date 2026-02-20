@@ -1,34 +1,40 @@
 package discount
 
 import (
-	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
-	"net/http"
 	"strings"
 	"sync"
 	"time"
 
 	appie "github.com/gwillem/appie-go"
 
+	"inovation-pantry/internal/ai"
 	"inovation-pantry/internal/models"
 )
 
 type Fetcher struct {
 	ingredientNames []string
 	recipes         []models.Recipe
-	apiKey          string
+	aiClient        *ai.Client
+	promptsDir      string
+	db              *sql.DB
+	useCache        bool
 	mu              sync.RWMutex
 	discounts       []models.Discount
 }
 
-func NewFetcher(ingredientNames []string, recipes []models.Recipe, apiKey string) *Fetcher {
+func NewFetcher(ingredientNames []string, recipes []models.Recipe, aiClient *ai.Client, promptsDir string, db *sql.DB, useCache bool) *Fetcher {
 	return &Fetcher{
 		ingredientNames: ingredientNames,
 		recipes:         recipes,
-		apiKey:          apiKey,
+		aiClient:        aiClient,
+		promptsDir:      promptsDir,
+		db:              db,
+		useCache:        useCache,
 	}
 }
 
@@ -47,28 +53,95 @@ func (f *Fetcher) Start(ctx context.Context) {
 }
 
 func (f *Fetcher) refresh(ctx context.Context) {
+	weekStart := currentWeekStart()
+
+	// Try cache first
+	if f.useCache {
+		if cached, ok := f.loadCache(weekStart); ok {
+			f.mu.Lock()
+			f.discounts = cached
+			f.mu.Unlock()
+			log.Printf("AH discount: loaded %d discounts from cache (week %s)", len(cached), weekStart)
+			return
+		}
+	} else {
+		log.Println("AH discount: cache disabled, fetching fresh data")
+	}
+
+	// Fetch fresh bonus products from AH
 	client := appie.New()
 	if err := client.GetAnonymousToken(ctx); err != nil {
 		log.Printf("AH discount: failed to get token: %v", err)
 		return
 	}
-
 	products, err := client.GetBonusProducts(ctx)
 	if err != nil {
 		log.Printf("AH discount: failed to get bonus products: %v", err)
 		return
 	}
-
 	log.Printf("AH discount: fetched %d bonus products, matching with AI...", len(products))
 
-	// Build compact product list for Claude
+	discounts, err := f.matchWithAI(ctx, products)
+	if err != nil {
+		log.Printf("AH discount: AI matching failed: %v", err)
+		return
+	}
+
+	// Store in cache
+	if f.useCache {
+		f.saveCache(weekStart, discounts)
+	}
+
+	f.mu.Lock()
+	f.discounts = discounts
+	f.mu.Unlock()
+	log.Printf("AH discount: matched %d ingredients on sale", len(discounts))
+}
+
+// currentWeekStart returns the date of the most recent Monday as "YYYY-MM-DD".
+func currentWeekStart() string {
+	now := time.Now()
+	weekday := int(now.Weekday()) // Sunday=0 … Saturday=6
+	if weekday == 0 {
+		weekday = 7 // treat Sunday as day 7 so Monday is always day 1
+	}
+	monday := now.AddDate(0, 0, -(weekday - 1))
+	return monday.Format("2006-01-02")
+}
+
+func (f *Fetcher) loadCache(weekStart string) ([]models.Discount, bool) {
+	var data string
+	err := f.db.QueryRow(`SELECT data FROM discount_cache WHERE week_start = ?`, weekStart).Scan(&data)
+	if err != nil {
+		return nil, false
+	}
+	var discounts []models.Discount
+	if err := json.Unmarshal([]byte(data), &discounts); err != nil {
+		return nil, false
+	}
+	return discounts, true
+}
+
+func (f *Fetcher) saveCache(weekStart string, discounts []models.Discount) {
+	data, err := json.Marshal(discounts)
+	if err != nil {
+		return
+	}
+	f.db.Exec(`INSERT OR REPLACE INTO discount_cache(week_start, data) VALUES(?, ?)`, weekStart, string(data))
+}
+
+func (f *Fetcher) matchWithAI(ctx context.Context, products []appie.Product) ([]models.Discount, error) {
+	if !f.aiClient.IsConfigured() {
+		return nil, fmt.Errorf("AI client not configured")
+	}
+
 	type bonusItem struct {
 		Title     string  `json:"title"`
 		Mechanism string  `json:"mechanism"`
 		PriceNow  float64 `json:"priceNow"`
 		PriceWas  float64 `json:"priceWas"`
 	}
-	var items []bonusItem
+	items := make([]bonusItem, 0, len(products))
 	for _, p := range products {
 		items = append(items, bonusItem{
 			Title:     p.Title,
@@ -77,27 +150,8 @@ func (f *Fetcher) refresh(ctx context.Context) {
 			PriceWas:  p.Price.Was,
 		})
 	}
+	productsJSON, _ := json.Marshal(items)
 
-	discounts, err := f.matchWithAI(ctx, items)
-	if err != nil {
-		log.Printf("AH discount: AI matching failed: %v", err)
-		return
-	}
-
-	f.mu.Lock()
-	f.discounts = discounts
-	f.mu.Unlock()
-	log.Printf("AH discount: AI matched %d ingredients on sale", len(discounts))
-}
-
-func (f *Fetcher) matchWithAI(ctx context.Context, items any) ([]models.Discount, error) {
-	if f.apiKey == "" {
-		return nil, fmt.Errorf("no API key")
-	}
-
-	itemsJSON, _ := json.Marshal(items)
-
-	// Build recipe summary for context
 	var recipeParts []string
 	for _, r := range f.recipes {
 		var ings []string
@@ -106,103 +160,40 @@ func (f *Fetcher) matchWithAI(ctx context.Context, items any) ([]models.Discount
 		}
 		recipeParts = append(recipeParts, fmt.Sprintf("- %s: %s", r.Name, strings.Join(ings, ", ")))
 	}
-	recipeList := strings.Join(recipeParts, "\n")
 
-	prompt := fmt.Sprintf(`You are a grocery matching assistant. I have a list of supermarket products currently on discount, and I need you to match them to my known ingredients list.
-
-Known ingredients: [%s]
-
-Recipes that use these ingredients:
-%s
-
-Discount products (JSON):
-%s
-
-For each discount product, determine if it corresponds to one of the known ingredients. Consider:
-- Products are in Dutch (e.g. "AH Verse champignons" = mushroom, "AH Kipfilet" = chicken)
-- Only match if the product could genuinely be used as that ingredient in the listed recipes
-- A pasta sauce is NOT "tomato" - match actual raw/basic ingredients only
-- One known ingredient per product maximum
-
-Return ONLY valid JSON array:
-[{"name": "known_ingredient_name", "mechanism": "discount description", "priceNow": 1.99, "priceWas": 2.49, "product": "original product title"}]
-
-If no products match, return: []`,
-		strings.Join(f.ingredientNames, ", "),
-		recipeList,
-		string(itemsJSON))
-
-	reqBody := map[string]any{
-		"model":      "claude-sonnet-4-5-20250929",
-		"max_tokens": 2048,
-		"messages": []map[string]any{
-			{"role": "user", "content": prompt},
-		},
-		"system": "You match Dutch supermarket products to English ingredient names. Be precise - only match genuine ingredient matches suitable for cooking recipes. Return only JSON.",
-	}
-
-	bodyJSON, err := json.Marshal(reqBody)
+	prompt, err := ai.Prompt(f.promptsDir, "discounts", map[string]string{
+		"IngredientList": strings.Join(f.ingredientNames, ", "),
+		"RecipeList":     strings.Join(recipeParts, "\n"),
+		"Products":       string(productsJSON),
+	})
 	if err != nil {
 		return nil, err
 	}
 
-	httpClient := &http.Client{Timeout: 60 * time.Second}
-	req, err := http.NewRequestWithContext(ctx, "POST", "https://api.anthropic.com/v1/messages", bytes.NewReader(bodyJSON))
+	text, err := f.aiClient.Chat(ctx,
+		"You match supermarket products to cooking ingredients. Return only JSON.",
+		[]ai.Message{{Role: "user", Content: prompt}},
+	)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("x-api-key", f.apiKey)
-	req.Header.Set("anthropic-version", "2023-06-01")
 
-	resp, err := httpClient.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("API request failed: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("API returned status %d", resp.StatusCode)
-	}
-
-	var apiResp struct {
-		Content []struct {
-			Type string `json:"type"`
-			Text string `json:"text"`
-		} `json:"content"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&apiResp); err != nil {
-		return nil, fmt.Errorf("failed to parse response: %w", err)
-	}
-
-	var text string
-	for _, block := range apiResp.Content {
-		if block.Type == "text" {
-			text = block.Text
-			break
-		}
-	}
-
-	// Extract JSON array from response
 	start := strings.Index(text, "[")
 	end := strings.LastIndex(text, "]")
 	if start < 0 || end < 0 {
 		return []models.Discount{}, nil
 	}
-	jsonStr := text[start : end+1]
 
 	var results []struct {
 		Name      string  `json:"name"`
 		Mechanism string  `json:"mechanism"`
 		PriceNow  float64 `json:"priceNow"`
 		PriceWas  float64 `json:"priceWas"`
-		Product   string  `json:"product"`
 	}
-	if err := json.Unmarshal([]byte(jsonStr), &results); err != nil {
+	if err := json.Unmarshal([]byte(text[start:end+1]), &results); err != nil {
 		return nil, fmt.Errorf("failed to parse AI result: %w", err)
 	}
 
-	// Deduplicate by ingredient name, validate against known list
 	known := make(map[string]bool, len(f.ingredientNames))
 	for _, n := range f.ingredientNames {
 		known[strings.ToLower(n)] = true
@@ -223,7 +214,6 @@ If no products match, return: []`,
 			PriceWas:  r.PriceWas,
 		})
 	}
-
 	return discounts, nil
 }
 

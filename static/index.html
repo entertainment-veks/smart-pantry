@@ -70,6 +70,15 @@
   }
   .add-form select { flex: 1 1 140px; min-width: 0; }
   .add-form input  { flex: 0 0 60px; text-align: center; }
+  .add-form .unit-label {
+    flex: 0 0 auto;
+    padding: .55rem .4rem;
+    font-size: .85rem;
+    color: #888;
+    font-weight: 500;
+    line-height: 1.4;
+    align-self: center;
+  }
   .add-form button {
     padding: .55rem 1.1rem;
     background: #43b692;
@@ -482,6 +491,7 @@
     <form class="add-form" id="addForm">
       <select id="ingredientSelect"><option value="">Loading...</option></select>
       <input type="number" id="countInput" min="1" value="1" placeholder="Qty">
+      <span class="unit-label" id="unitLabel">pcs</span>
       <button type="submit">Add</button>
     </form>
     <button class="scan-btn" id="scanBtn" style="display:none" onclick="document.getElementById('photoInput').click()">
@@ -559,11 +569,11 @@ async function loadSuggestions() {
   renderSuggestions();
 }
 
-async function addItem(name, count) {
+async function addItem(name, count, unit) {
   const res = await fetch(API + '/api/pantry', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, count })
+    body: JSON.stringify({ name, count, unit })
   });
   pantryItems = await res.json();
   renderPantry();
@@ -602,6 +612,11 @@ function renderIngredientSelect() {
   }
 }
 
+function getDefaultUnit(name) {
+  const ing = knownIngredients.find(i => i.name === name);
+  return ing ? (ing.defaultUnit || 'pcs') : 'pcs';
+}
+
 function renderPantry() {
   const list = document.getElementById('pantryList');
   if (!pantryItems || pantryItems.length === 0) {
@@ -613,7 +628,7 @@ function renderPantry() {
     const li = document.createElement('li');
     li.className = 'pantry-item';
     li.innerHTML = `
-      <span><span class="name">${esc(item.name)}</span><span class="count">&times;${item.count}</span></span>
+      <span><span class="name">${esc(item.name)}</span><span class="count">${item.count} ${esc(item.unit || 'pcs')}</span></span>
       <button class="remove-btn" title="Remove">&times;</button>
     `;
     li.querySelector('.remove-btn').addEventListener('click', () => removeItem(item.name));
@@ -638,16 +653,16 @@ function renderSuggestions() {
 
     let haveTags = '';
     for (const ing of (s.haveIngredients || [])) {
-      haveTags += `<span class="ing-tag ing-have">${esc(ing.name)} &times;${ing.count}</span>`;
+      haveTags += `<span class="ing-tag ing-have">${esc(ing.name)} ${ing.count} ${esc(ing.unit || '')}</span>`;
     }
     let missTags = '';
     for (const ing of (s.missingIngredients || [])) {
       const disc = currentDiscounts.find(d => d.name === ing.name);
       if (disc) {
         const label = disc.mechanism || 'On Sale';
-        missTags += `<span class="ing-tag ing-sale">${esc(ing.name)} &times;${ing.count} &#127991; ${esc(label)}</span>`;
+        missTags += `<span class="ing-tag ing-sale">${esc(ing.name)} ${ing.count} ${esc(ing.unit || '')} &#127991; ${esc(label)}</span>`;
       } else {
-        missTags += `<span class="ing-tag ing-missing">${esc(ing.name)} &times;${ing.count}</span>`;
+        missTags += `<span class="ing-tag ing-missing">${esc(ing.name)} ${ing.count} ${esc(ing.unit || '')}</span>`;
       }
     }
 
@@ -691,16 +706,26 @@ function esc(str) {
 }
 
 // --- Form ---
+document.getElementById('ingredientSelect').addEventListener('change', function() {
+  const unit = getDefaultUnit(this.value);
+  document.getElementById('unitLabel').textContent = unit;
+  // Sensible default qty per unit
+  const defaults = { g: 100, ml: 100, tsp: 1, pcs: 1 };
+  document.getElementById('countInput').value = defaults[unit] ?? 1;
+});
+
 document.getElementById('addForm').addEventListener('submit', function(e) {
   e.preventDefault();
   const sel = document.getElementById('ingredientSelect');
   const countInput = document.getElementById('countInput');
   const name = sel.value.trim();
   const count = parseInt(countInput.value, 10);
+  const unit = getDefaultUnit(name);
   if (!name || !count || count < 1) return;
-  addItem(name, count);
+  addItem(name, count, unit);
   sel.value = '';
   countInput.value = '1';
+  document.getElementById('unitLabel').textContent = 'pcs';
 });
 
 // --- Scan Photo ---
@@ -767,7 +792,7 @@ function renderScanResults() {
     recognized.forEach((item, i) => {
       html += `<div class="scan-item">
         <input type="checkbox" id="scan-rec-${i}" checked>
-        <label for="scan-rec-${i}">${esc(item.name)}</label>
+        <label for="scan-rec-${i}">${esc(item.name)} <small style="color:#888;font-weight:400">${esc(item.unit || getDefaultUnit(item.name))}</small></label>
         <div class="qty-controls">
           <button type="button" onclick="adjustScanQty(${i}, -1)">-</button>
           <span id="scan-qty-${i}">${item.count}</span>
@@ -835,7 +860,7 @@ async function addScanItems() {
     const cb = document.getElementById('scan-rec-' + i);
     if (cb && cb.checked) {
       const qty = parseInt(document.getElementById('scan-qty-' + i).textContent, 10);
-      items.push({ name: item.name, count: qty });
+      items.push({ name: item.name, count: qty, unit: item.unit || getDefaultUnit(item.name) });
     }
   });
 
@@ -844,7 +869,7 @@ async function addScanItems() {
     const sel = document.getElementById('scan-unrec-' + i);
     if (sel && sel.value) {
       const qty = parseInt(document.getElementById('scan-unrec-qty-' + i).textContent, 10);
-      items.push({ name: sel.value, count: qty });
+      items.push({ name: sel.value, count: qty, unit: getDefaultUnit(sel.value) });
     }
   });
 

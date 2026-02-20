@@ -1,13 +1,15 @@
 package models
 
 type KnownIngredient struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	DefaultUnit string `json:"defaultUnit"`
 }
 
 type Ingredient struct {
 	Name  string `json:"name"`
 	Count int    `json:"count"`
+	Unit  string `json:"unit"`
 }
 
 type Recipe struct {
@@ -23,6 +25,7 @@ type Recipe struct {
 type PantryItem struct {
 	Name  string `json:"name"`
 	Count int    `json:"count"`
+	Unit  string `json:"unit"`
 }
 
 type SuggestedRecipe struct {

@@ -1,35 +1,34 @@
 package handlers
 
 import (
-	"bytes"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/go-chi/chi/v5"
 
+	"inovation-pantry/internal/ai"
 	"inovation-pantry/internal/models"
 	"inovation-pantry/internal/store"
 )
 
 type PantryHandler struct {
-	Store  *store.Store
-	APIKey string
+	Store      *store.Store
+	AI         *ai.Client
+	PromptsDir string
 }
 
 func (h *PantryHandler) List(w http.ResponseWriter, r *http.Request) {
-	items := h.Store.GetPantryItems()
-	writeJSON(w, http.StatusOK, items)
+	writeJSON(w, http.StatusOK, h.Store.GetPantryItems())
 }
 
 func (h *PantryHandler) Add(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Name  string `json:"name"`
 		Count int    `json:"count"`
+		Unit  string `json:"unit"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, `{"error":"invalid JSON"}`, http.StatusBadRequest)
@@ -39,9 +38,8 @@ func (h *PantryHandler) Add(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"name and count > 0 required"}`, http.StatusBadRequest)
 		return
 	}
-	h.Store.AddPantryItem(req.Name, req.Count)
-	items := h.Store.GetPantryItems()
-	writeJSON(w, http.StatusOK, items)
+	h.Store.AddPantryItem(req.Name, req.Count, req.Unit)
+	writeJSON(w, http.StatusOK, h.Store.GetPantryItems())
 }
 
 func (h *PantryHandler) Remove(w http.ResponseWriter, r *http.Request) {
@@ -51,8 +49,7 @@ func (h *PantryHandler) Remove(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.Store.RemovePantryItem(name)
-	items := h.Store.GetPantryItems()
-	writeJSON(w, http.StatusOK, items)
+	writeJSON(w, http.StatusOK, h.Store.GetPantryItems())
 }
 
 func (h *PantryHandler) Cook(w http.ResponseWriter, r *http.Request) {
@@ -71,12 +68,11 @@ func (h *PantryHandler) Cook(w http.ResponseWriter, r *http.Request) {
 		ings[i] = models.Ingredient{Name: v.Name, Count: v.Count}
 	}
 	h.Store.CookRecipe(ings)
-	items := h.Store.GetPantryItems()
-	writeJSON(w, http.StatusOK, items)
+	writeJSON(w, http.StatusOK, h.Store.GetPantryItems())
 }
 
 func (h *PantryHandler) Scan(w http.ResponseWriter, r *http.Request) {
-	if h.APIKey == "" {
+	if !h.AI.IsConfigured() {
 		http.Error(w, `{"error":"photo scanning is not configured"}`, http.StatusServiceUnavailable)
 		return
 	}
@@ -104,124 +100,65 @@ func (h *PantryHandler) Scan(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	b64 := base64.StdEncoding.EncodeToString(imgBytes)
-
-	// Build the known ingredients list for the prompt
 	ingredients := h.Store.GetIngredients()
 	var names []string
 	for _, ing := range ingredients {
 		names = append(names, ing.Name)
 	}
-	ingredientList := strings.Join(names, ", ")
 
-	prompt := fmt.Sprintf(`Look at this photo and identify any grocery items or food ingredients you can see.
+	prompt, err := ai.Prompt(h.PromptsDir, "scan", map[string]string{
+		"IngredientList": strings.Join(names, ", "),
+	})
+	if err != nil {
+		http.Error(w, `{"error":"prompt configuration error"}`, http.StatusInternalServerError)
+		return
+	}
 
-Only use ingredients from this exact list: [%s]
+	b64 := base64.StdEncoding.EncodeToString(imgBytes)
+	dataURL := "data:" + mimeType + ";base64," + b64
 
-For each ingredient you recognize from the list, estimate the quantity (count of individual items or reasonable units).
-
-If you see items that are NOT in the list above, include them in the "unrecognized" array.
-
-Return ONLY valid JSON in this exact format, no other text:
-{"recognized": [{"name": "ingredient_name", "count": 1}], "unrecognized": ["item not in list"]}
-
-If you cannot identify any food items, return: {"recognized": [], "unrecognized": []}`, ingredientList)
-
-	// Build Anthropic API request
-	reqBody := map[string]any{
-		"model":      "claude-sonnet-4-5-20250929",
-		"max_tokens": 1024,
-		"messages": []map[string]any{
+	text, err := h.AI.Chat(r.Context(),
+		"You are a grocery recognition assistant. Return ONLY valid JSON.",
+		[]ai.Message{
 			{
-				"role": "user",
-				"content": []map[string]any{
-					{
-						"type": "image",
-						"source": map[string]any{
-							"type":         "base64",
-							"media_type":   mimeType,
-							"data":         b64,
-						},
-					},
-					{
-						"type": "text",
-						"text": prompt,
-					},
+				Role: "user",
+				Content: []ai.ContentPart{
+					{Type: "image_url", ImageURL: &ai.ImageURL{URL: dataURL}},
+					{Type: "text", Text: prompt},
 				},
 			},
 		},
-		"system": "You are a grocery recognition assistant. Given a photo, identify ingredients. Return ONLY valid JSON.",
-	}
-
-	bodyJSON, err := json.Marshal(reqBody)
+	)
 	if err != nil {
-		http.Error(w, `{"error":"internal error"}`, http.StatusInternalServerError)
+		http.Error(w, `{"error":"AI service error"}`, http.StatusBadGateway)
 		return
 	}
 
-	client := &http.Client{Timeout: 30 * time.Second}
-	apiReq, err := http.NewRequest("POST", "https://api.anthropic.com/v1/messages", bytes.NewReader(bodyJSON))
-	if err != nil {
-		http.Error(w, `{"error":"internal error"}`, http.StatusInternalServerError)
-		return
-	}
-	apiReq.Header.Set("Content-Type", "application/json")
-	apiReq.Header.Set("x-api-key", h.APIKey)
-	apiReq.Header.Set("anthropic-version", "2023-06-01")
-
-	resp, err := client.Do(apiReq)
-	if err != nil {
-		http.Error(w, `{"error":"failed to contact AI service"}`, http.StatusBadGateway)
-		return
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		http.Error(w, `{"error":"AI service returned an error"}`, http.StatusBadGateway)
-		return
-	}
-
-	var apiResp struct {
-		Content []struct {
-			Type string `json:"type"`
-			Text string `json:"text"`
-		} `json:"content"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&apiResp); err != nil {
-		http.Error(w, `{"error":"failed to parse AI response"}`, http.StatusInternalServerError)
-		return
-	}
-
-	// Extract text content from Claude's response
-	var textContent string
-	for _, block := range apiResp.Content {
-		if block.Type == "text" {
-			textContent = block.Text
-			break
-		}
-	}
-
-	if textContent == "" {
-		http.Error(w, `{"error":"AI returned empty response"}`, http.StatusInternalServerError)
-		return
-	}
-
-	// Extract JSON from the response (handle potential markdown code blocks)
-	jsonStr := textContent
-	if idx := strings.Index(jsonStr, "{"); idx >= 0 {
-		jsonStr = jsonStr[idx:]
-	}
-	if idx := strings.LastIndex(jsonStr, "}"); idx >= 0 {
-		jsonStr = jsonStr[:idx+1]
-	}
-
+	jsonStr := extractJSON(text, "{", "}")
 	var result models.ScanResult
 	if err := json.Unmarshal([]byte(jsonStr), &result); err != nil {
 		http.Error(w, `{"error":"failed to parse scan results"}`, http.StatusInternalServerError)
 		return
 	}
 
+	// Attach canonical units to recognised ingredients
+	for i, ing := range result.Recognized {
+		if ing.Unit == "" {
+			result.Recognized[i].Unit = h.Store.DefaultUnit(ing.Name)
+		}
+	}
+
 	writeJSON(w, http.StatusOK, result)
+}
+
+// extractJSON extracts the first JSON object or array from a string.
+func extractJSON(s, open, close string) string {
+	start := strings.Index(s, open)
+	end := strings.LastIndex(s, close)
+	if start < 0 || end < 0 {
+		return "{}"
+	}
+	return s[start : end+1]
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

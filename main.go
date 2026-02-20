@@ -7,10 +7,13 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"inovation-pantry/internal/ai"
+	"inovation-pantry/internal/config"
 	"inovation-pantry/internal/discount"
 	"inovation-pantry/internal/handlers"
 	"inovation-pantry/internal/models"
@@ -33,24 +36,37 @@ func loadJSON[T any](path string, label string) []T {
 }
 
 func main() {
-	pantryItems := loadJSON[models.PantryItem]("default_pantry.json", "pantry items")
-	recipes := loadJSON[models.Recipe]("recipes.json", "recipes")
-	ingredients := loadJSON[models.KnownIngredient]("ingredients.json", "ingredients")
-	s := store.New(pantryItems, recipes, ingredients)
+	cfg := config.Load()
 
-	apiKey := os.Getenv("ANTHROPIC_API_KEY")
-	if apiKey == "" {
-		log.Println("Warning: ANTHROPIC_API_KEY not set, photo scanning disabled")
+	recipes := loadJSON[models.Recipe](filepath.Join(cfg.DataDir, "recipes.json"), "recipes")
+	ingredients := loadJSON[models.KnownIngredient](filepath.Join(cfg.DataDir, "ingredients.json"), "ingredients")
+
+	db, err := store.Open(cfg.DBPath)
+	if err != nil {
+		log.Fatalf("Failed to open database: %v", err)
 	}
-	pantryH := &handlers.PantryHandler{Store: s, APIKey: apiKey}
+	defer db.Close()
+
+	s := store.New(db, recipes, ingredients)
+
+	if cfg.PrefillPantry {
+		defaults := loadJSON[models.PantryItem](filepath.Join(cfg.DataDir, "default_pantry.json"), "default pantry")
+		s.Seed(defaults)
+	}
+
+	aiClient := ai.New(cfg.OpenAIAPIKey, cfg.OpenAIModel)
+	if !aiClient.IsConfigured() {
+		log.Println("Warning: OPENAI_API_KEY not set — photo scanning and AI discount matching disabled")
+	}
+
+	pantryH := &handlers.PantryHandler{Store: s, AI: aiClient, PromptsDir: cfg.PromptsDir}
 	recipeH := &handlers.RecipeHandler{Store: s}
 
-	// Initialize AH discount fetcher
 	ingredientNames := make([]string, len(ingredients))
 	for i, ing := range ingredients {
 		ingredientNames[i] = ing.Name
 	}
-	df := discount.NewFetcher(ingredientNames, recipes, apiKey)
+	df := discount.NewFetcher(ingredientNames, recipes, aiClient, cfg.PromptsDir, db, cfg.DiscountCache)
 	go df.Start(context.Background())
 	discountH := &handlers.DiscountHandler{Fetcher: df}
 
@@ -58,7 +74,6 @@ func main() {
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 
-	// API routes
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/pantry", pantryH.List)
 		r.Post("/pantry", pantryH.Add)
@@ -69,13 +84,16 @@ func main() {
 		r.Get("/ingredients", recipeH.Ingredients)
 		r.Get("/recipes", recipeH.List)
 		r.Get("/recipes/suggest", recipeH.Suggest)
+
 		r.Get("/discounts", discountH.List)
+		r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusOK)
+		})
 	})
 
-	// Serve static files
 	fs := http.FileServer(http.Dir("static"))
 	r.Handle("/*", fs)
 
-	fmt.Println("Smart Pantry running on http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", r))
+	fmt.Printf("Smart Pantry running on http://localhost:%s\n", cfg.Port)
+	log.Fatal(http.ListenAndServe(":"+cfg.Port, r))
 }

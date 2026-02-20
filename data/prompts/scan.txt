@@ -1,0 +1,12 @@
+Look at this photo and identify any grocery items or food ingredients you can see.
+
+Only use ingredients from this exact list: [{{.IngredientList}}]
+
+For each ingredient you recognise from the list, estimate the quantity (count of individual items or reasonable units).
+
+If you see items that are NOT in the list above, include them in the "unrecognized" array as-is.
+
+Return ONLY valid JSON in this exact format, no other text:
+{"recognized": [{"name": "ingredient_name", "count": 1}], "unrecognized": ["item not in list"]}
+
+If you cannot identify any food items, return: {"recognized": [], "unrecognized": []}

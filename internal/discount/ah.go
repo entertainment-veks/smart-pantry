@@ -17,24 +17,24 @@ import (
 )
 
 type Fetcher struct {
-	ingredientNames []string
-	recipes         []models.Recipe
-	aiClient        *ai.Client
-	promptsDir      string
-	db              *sql.DB
-	useCache        bool
-	mu              sync.RWMutex
-	discounts       []models.Discount
+	ingredients []models.KnownIngredient
+	recipes     []models.Recipe
+	aiClient    *ai.Client
+	promptsDir  string
+	db          *sql.DB
+	useCache    bool
+	mu          sync.RWMutex
+	discounts   []models.Discount
 }
 
-func NewFetcher(ingredientNames []string, recipes []models.Recipe, aiClient *ai.Client, promptsDir string, db *sql.DB, useCache bool) *Fetcher {
+func NewFetcher(ingredients []models.KnownIngredient, recipes []models.Recipe, aiClient *ai.Client, promptsDir string, db *sql.DB, useCache bool) *Fetcher {
 	return &Fetcher{
-		ingredientNames: ingredientNames,
-		recipes:         recipes,
-		aiClient:        aiClient,
-		promptsDir:      promptsDir,
-		db:              db,
-		useCache:        useCache,
+		ingredients: ingredients,
+		recipes:     recipes,
+		aiClient:    aiClient,
+		promptsDir:  promptsDir,
+		db:          db,
+		useCache:    useCache,
 	}
 }
 
@@ -161,8 +161,13 @@ func (f *Fetcher) matchWithAI(ctx context.Context, products []appie.Product) ([]
 		recipeParts = append(recipeParts, fmt.Sprintf("- %s: %s", r.Name, strings.Join(ings, ", ")))
 	}
 
+	ingredientList := make([]string, len(f.ingredients))
+	for i, ing := range f.ingredients {
+		ingredientList[i] = fmt.Sprintf("%s (%s)", ing.Name, ing.DefaultUnit)
+	}
+
 	prompt, err := ai.Prompt(f.promptsDir, "discounts", map[string]string{
-		"IngredientList": strings.Join(f.ingredientNames, ", "),
+		"IngredientList": strings.Join(ingredientList, ", "),
 		"RecipeList":     strings.Join(recipeParts, "\n"),
 		"Products":       string(productsJSON),
 	})
@@ -194,9 +199,9 @@ func (f *Fetcher) matchWithAI(ctx context.Context, products []appie.Product) ([]
 		return nil, fmt.Errorf("failed to parse AI result: %w", err)
 	}
 
-	known := make(map[string]bool, len(f.ingredientNames))
-	for _, n := range f.ingredientNames {
-		known[strings.ToLower(n)] = true
+	known := make(map[string]bool, len(f.ingredients))
+	for _, ing := range f.ingredients {
+		known[strings.ToLower(ing.Name)] = true
 	}
 
 	seen := map[string]bool{}

@@ -62,11 +62,7 @@ func main() {
 	pantryH := &handlers.PantryHandler{Store: s, AI: aiClient, PromptsDir: cfg.PromptsDir}
 	recipeH := &handlers.RecipeHandler{Store: s}
 
-	ingredientNames := make([]string, len(ingredients))
-	for i, ing := range ingredients {
-		ingredientNames[i] = ing.Name
-	}
-	df := discount.NewFetcher(ingredientNames, recipes, aiClient, cfg.PromptsDir, db, cfg.DiscountCache)
+	df := discount.NewFetcher(ingredients, recipes, aiClient, cfg.PromptsDir, db, cfg.DiscountCache)
 	go df.Start(context.Background())
 	discountH := &handlers.DiscountHandler{Fetcher: df}
 

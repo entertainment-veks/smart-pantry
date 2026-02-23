@@ -79,7 +79,9 @@ func (c *Client) Chat(ctx context.Context, system string, messages []Message) (s
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("OpenAI API returned status %d", resp.StatusCode)
+		var errBody bytes.Buffer
+		errBody.ReadFrom(resp.Body)
+		return "", fmt.Errorf("OpenAI API returned status %d: %s", resp.StatusCode, errBody.String())
 	}
 
 	var result struct {

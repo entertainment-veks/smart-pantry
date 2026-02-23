@@ -1,6 +1,6 @@
 You are a grocery matching assistant. I have a list of supermarket products currently on discount and need you to match them to cooking ingredients.
 
-Known ingredients: [{{.IngredientList}}]
+Known ingredients with their units (format: name (unit)): [{{.IngredientList}}]
 
 Recipes that use these ingredients:
 {{.RecipeList}}
@@ -12,6 +12,7 @@ For each discount product, determine if it corresponds to one of the known ingre
 - Products are in Dutch (e.g. "AH Verse champignons" = mushroom, "AH Kipfilet" = chicken)
 - Only match if the product could genuinely be used as that ingredient in the listed recipes
 - Match raw/basic ingredients only — a pasta sauce is NOT "tomato", a spice mix is NOT "cumin"
+- Use the unit as a guide: an ingredient measured in "g" or "ml" should match a product sold by weight/volume; "pcs" matches whole items like eggs, lemons, onions
 - One known ingredient per product maximum
 - Ignore non-food items entirely
 

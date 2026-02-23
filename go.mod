@@ -4,7 +4,7 @@ go 1.24.0
 
 require (
 	github.com/go-chi/chi/v5 v5.2.5
-	github.com/gwillem/appie-go v0.0.7
+	github.com/gwillem/appie-go v0.0.8
 	modernc.org/sqlite v1.46.1
 )
 

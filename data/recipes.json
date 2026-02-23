@@ -1,168 +1,71 @@
 [
   {
-    "id": "1",
-    "name": "Cheese Omelette",
-    "description": "Fluffy omelette loaded with melted cheese.",
+    "id": "demo-1",
+    "name": "Quick Scrambled Eggs",
+    "description": "A simple breakfast — your starter demo recipe.",
+    "source": "from developers",
     "ingredients": [
-      { "name": "eggs",    "count": 3,  "unit": "pcs" },
-      { "name": "cheese",  "count": 50, "unit": "g"   },
-      { "name": "butter",  "count": 15, "unit": "g"   },
-      { "name": "salt",    "count": 1,  "unit": "tsp" },
-      { "name": "pepper",  "count": 1,  "unit": "tsp" }
+      { "name": "demo-eggs", "count": 2, "unit": "pcs" }
     ],
-    "instructions": "1. Beat eggs with salt and pepper.\n2. Melt butter in a non-stick pan over medium heat.\n3. Pour in eggs, cook until edges set.\n4. Add cheese, fold omelette in half. Cook 1 more minute.",
-    "cookTimeMin": 10,
+    "instructions": "Crack eggs into pan. Stir over medium heat 3 min. Season and serve.",
+    "cookTimeMin": 5,
     "imageEmoji": "🍳"
   },
   {
-    "id": "3",
-    "name": "Classic Pasta",
-    "description": "Simple and delicious tomato pasta with garlic and basil.",
+    "id": "r1",
+    "name": "Breakfast Galette",
+    "description": "Rustic free-form pastry with caramelised onion, bacon, mushrooms and a baked egg. Best served hot from the oven.",
+    "source": "from developers",
     "ingredients": [
-      { "name": "pasta",     "count": 200, "unit": "g"   },
-      { "name": "tomato",    "count": 3,   "unit": "pcs" },
-      { "name": "garlic",    "count": 2,   "unit": "pcs" },
-      { "name": "olive oil", "count": 30,  "unit": "ml"  },
-      { "name": "basil",     "count": 1,   "unit": "tsp" },
-      { "name": "salt",      "count": 1,   "unit": "tsp" },
-      { "name": "pepper",    "count": 1,   "unit": "tsp" }
-    ],
-    "instructions": "1. Cook pasta according to package directions.\n2. Heat olive oil in a pan, sauté garlic.\n3. Add diced tomatoes, salt, and pepper. Simmer 10 min.\n4. Toss pasta with sauce, garnish with basil.",
-    "cookTimeMin": 20,
-    "imageEmoji": "🍝"
-  },
-  {
-    "id": "4",
-    "name": "Garden Salad",
-    "description": "Fresh and crispy salad with a lemon vinaigrette.",
-    "ingredients": [
-      { "name": "lettuce",   "count": 1,  "unit": "pcs" },
-      { "name": "tomato",    "count": 2,  "unit": "pcs" },
-      { "name": "cucumber",  "count": 1,  "unit": "pcs" },
-      { "name": "onion",     "count": 1,  "unit": "pcs" },
-      { "name": "olive oil", "count": 30, "unit": "ml"  },
-      { "name": "lemon",     "count": 1,  "unit": "pcs" }
-    ],
-    "instructions": "1. Wash and chop lettuce, tomato, cucumber, and onion.\n2. Toss together in a large bowl.\n3. Drizzle with olive oil and lemon juice.\n4. Season with salt and pepper to taste.",
-    "cookTimeMin": 10,
-    "imageEmoji": "🥗"
-  },
-  {
-    "id": "5",
-    "name": "Chicken Stir-Fry",
-    "description": "Quick chicken stir-fry with colorful vegetables.",
-    "ingredients": [
-      { "name": "chicken",    "count": 300, "unit": "g"   },
-      { "name": "bell pepper","count": 2,   "unit": "pcs" },
-      { "name": "broccoli",   "count": 200, "unit": "g"   },
-      { "name": "soy sauce",  "count": 30,  "unit": "ml"  },
-      { "name": "garlic",     "count": 2,   "unit": "pcs" },
-      { "name": "olive oil",  "count": 30,  "unit": "ml"  },
-      { "name": "rice",       "count": 200, "unit": "g"   }
-    ],
-    "instructions": "1. Cook rice according to package directions.\n2. Cut chicken into strips, stir-fry in olive oil until golden.\n3. Add sliced bell pepper, broccoli, and garlic. Cook 5 min.\n4. Pour in soy sauce, toss well. Serve over rice.",
-    "cookTimeMin": 25,
-    "imageEmoji": "🥦"
-  },
-  {
-    "id": "6",
-    "name": "Garlic Shrimp Pasta",
-    "description": "Buttery garlic shrimp served over pasta.",
-    "ingredients": [
-      { "name": "shrimp",      "count": 300, "unit": "g"   },
-      { "name": "pasta",       "count": 200, "unit": "g"   },
-      { "name": "garlic",      "count": 3,   "unit": "pcs" },
-      { "name": "butter",      "count": 30,  "unit": "g"   },
-      { "name": "lemon",       "count": 1,   "unit": "pcs" },
-      { "name": "chili flakes","count": 1,   "unit": "tsp" },
-      { "name": "salt",        "count": 1,   "unit": "tsp" }
-    ],
-    "instructions": "1. Cook pasta, drain and set aside.\n2. Melt butter, sauté garlic and chili flakes.\n3. Add shrimp, cook 2-3 min per side.\n4. Squeeze lemon, toss with pasta. Season with salt.",
-    "cookTimeMin": 20,
-    "imageEmoji": "🍤"
-  },
-  {
-    "id": "7",
-    "name": "Veggie Fried Rice",
-    "description": "Quick fried rice packed with vegetables.",
-    "ingredients": [
-      { "name": "rice",      "count": 200, "unit": "g"   },
-      { "name": "eggs",      "count": 2,   "unit": "pcs" },
-      { "name": "carrot",    "count": 1,   "unit": "pcs" },
-      { "name": "onion",     "count": 1,   "unit": "pcs" },
-      { "name": "soy sauce", "count": 30,  "unit": "ml"  },
-      { "name": "garlic",    "count": 1,   "unit": "pcs" },
-      { "name": "olive oil", "count": 30,  "unit": "ml"  }
-    ],
-    "instructions": "1. Heat oil, scramble eggs and set aside.\n2. Sauté diced onion, carrot, and garlic.\n3. Add cooked rice, stir-fry on high heat.\n4. Add soy sauce and eggs back. Toss and serve.",
-    "cookTimeMin": 15,
-    "imageEmoji": "🍚"
-  },
-  {
-    "id": "8",
-    "name": "Guacamole & Chips",
-    "description": "Creamy homemade guacamole with tortilla chips.",
-    "ingredients": [
-      { "name": "avocado",  "count": 2, "unit": "pcs" },
-      { "name": "tomato",   "count": 1, "unit": "pcs" },
-      { "name": "onion",    "count": 1, "unit": "pcs" },
-      { "name": "lime",     "count": 1, "unit": "pcs" },
-      { "name": "salt",     "count": 1, "unit": "tsp" },
-      { "name": "tortilla", "count": 4, "unit": "pcs" }
-    ],
-    "instructions": "1. Mash avocados in a bowl.\n2. Dice tomato and onion, mix in.\n3. Squeeze lime juice, add salt.\n4. Cut tortillas into triangles, bake or fry until crispy. Serve.",
-    "cookTimeMin": 15,
-    "imageEmoji": "🥑"
-  },
-  {
-    "id": "9",
-    "name": "Mushroom Soup",
-    "description": "Creamy mushroom soup, warm and comforting.",
-    "ingredients": [
-      { "name": "mushroom", "count": 300, "unit": "g"   },
+      { "name": "flour",    "count": 175, "unit": "g"   },
+      { "name": "butter",   "count": 75,  "unit": "g"   },
+      { "name": "mushroom", "count": 250, "unit": "g"   },
+      { "name": "bacon",    "count": 75,  "unit": "g"   },
       { "name": "onion",    "count": 1,   "unit": "pcs" },
-      { "name": "garlic",   "count": 2,   "unit": "pcs" },
-      { "name": "butter",   "count": 30,  "unit": "g"   },
-      { "name": "cream",    "count": 200, "unit": "ml"  },
-      { "name": "salt",     "count": 1,   "unit": "tsp" },
-      { "name": "pepper",   "count": 1,   "unit": "tsp" }
+      { "name": "cream",    "count": 50,  "unit": "ml"  },
+      { "name": "eggs",     "count": 3,   "unit": "pcs" },
+      { "name": "salt",     "count": 1,   "unit": "tsp" }
     ],
-    "instructions": "1. Sauté diced onion and garlic in butter.\n2. Add sliced mushrooms, cook until soft.\n3. Add cream and 2 cups water, simmer 15 min.\n4. Blend until smooth (or leave chunky). Season.",
-    "cookTimeMin": 30,
-    "imageEmoji": "🍄"
+    "instructions": "1. Rub cold butter into flour until crumbly. Add salt and 4 tbsp ice water, form a dough ball. Refrigerate 20–30 min (or overnight).\n2. Slice onion into half-rings. Fry with a pinch of sugar until caramelised. Add bacon strips and sliced mushrooms, cook 5–7 min. Stir in cream, season, remove from heat.\n3. Divide dough into 3 parts. Roll each into a 0.5 cm round on a floured surface. Transfer to a lined baking sheet.\n4. Spoon filling into the centre, fold and crimp the edges, brush with egg yolk.\n5. Bake at 180°C for 10 min. Remove from oven, crack one egg into each galette, season. Return for 12–15 min until egg is just set. Serve immediately.",
+    "cookTimeMin": 60,
+    "imageEmoji": "🥐"
   },
   {
-    "id": "10",
-    "name": "Beef Tacos",
-    "description": "Seasoned beef tacos with fresh toppings.",
+    "id": "r2",
+    "name": "Cheese Pogacha Buns",
+    "description": "Golden sesame buns filled with melted Dutch cheese — a classic Balkan breakfast roll.",
+    "source": "from developers",
     "ingredients": [
-      { "name": "beef",     "count": 300, "unit": "g"   },
-      { "name": "tortilla", "count": 4,   "unit": "pcs" },
-      { "name": "lettuce",  "count": 1,   "unit": "pcs" },
-      { "name": "tomato",   "count": 1,   "unit": "pcs" },
-      { "name": "cheese",   "count": 50,  "unit": "g"   },
-      { "name": "onion",    "count": 1,   "unit": "pcs" },
-      { "name": "cumin",    "count": 1,   "unit": "tsp" },
-      { "name": "paprika",  "count": 1,   "unit": "tsp" }
+      { "name": "flour",        "count": 600, "unit": "g"   },
+      { "name": "dry yeast",    "count": 7,   "unit": "g"   },
+      { "name": "milk",         "count": 200, "unit": "ml"  },
+      { "name": "eggs",         "count": 1,   "unit": "pcs" },
+      { "name": "sour cream",   "count": 25,  "unit": "g"   },
+      { "name": "sunflower oil","count": 45,  "unit": "ml"  },
+      { "name": "sugar",        "count": 5,   "unit": "g"   },
+      { "name": "salt",         "count": 1,   "unit": "tsp" },
+      { "name": "cheese",       "count": 350, "unit": "g"   },
+      { "name": "sesame seeds", "count": 80,  "unit": "g"   }
     ],
-    "instructions": "1. Brown beef with cumin and paprika.\n2. Warm tortillas in a dry pan.\n3. Chop lettuce, tomato, and onion.\n4. Assemble tacos with beef, toppings, and cheese.",
+    "instructions": "1. Sift flour into a bowl. Add yeast, egg, sour cream, sunflower oil, sugar and salt. Pour in warm milk and knead into a soft dough. Cover and rest 1 hour until doubled.\n2. Turn out onto a floured surface, divide into 10 pieces. Roll each flat and top with a generous layer of grated cheese. Seal the edges tightly.\n3. Brush with diluted molasses or jam syrup (1 tbsp in 100 ml water), then roll in sesame seeds.\n4. Place seam-side down on a lined baking sheet, score the tops 2–3 times. Bake at 170°C for 20 min until golden brown.",
+    "cookTimeMin": 85,
+    "imageEmoji": "🫓"
+  },
+  {
+    "id": "r3",
+    "name": "French Toast Balls",
+    "description": "Crispy golden bread balls made from stale white bread soaked in milk, bound with egg and cheese. Ready in 20 minutes.",
+    "source": "from developers",
+    "ingredients": [
+      { "name": "bread",  "count": 300, "unit": "g"   },
+      { "name": "milk",   "count": 200, "unit": "ml"  },
+      { "name": "eggs",   "count": 2,   "unit": "pcs" },
+      { "name": "cheese", "count": 50,  "unit": "g"   },
+      { "name": "salt",   "count": 1,   "unit": "tsp" },
+      { "name": "pepper", "count": 1,   "unit": "tsp" }
+    ],
+    "instructions": "1. Cut stale white bread into chunks. Pour hot milk over it, mix and let soak until soft.\n2. Let cool slightly, then add 1 whole egg + 1 yolk, grated hard cheese, salt and pepper. Mix well.\n3. With wet hands, shape the mixture into golf-ball-sized balls.\n4. Fry in hot oil, turning, until golden on all sides — about 3–4 min.\n5. Serve hot with sour cream or jam.",
     "cookTimeMin": 20,
-    "imageEmoji": "🌮"
-  },
-  {
-    "id": "11",
-    "name": "Spinach & Egg Scramble",
-    "description": "Healthy scrambled eggs with fresh spinach and garlic.",
-    "ingredients": [
-      { "name": "eggs",    "count": 3,   "unit": "pcs" },
-      { "name": "spinach", "count": 100, "unit": "g"   },
-      { "name": "garlic",  "count": 1,   "unit": "pcs" },
-      { "name": "butter",  "count": 15,  "unit": "g"   },
-      { "name": "salt",    "count": 1,   "unit": "tsp" },
-      { "name": "pepper",  "count": 1,   "unit": "tsp" }
-    ],
-    "instructions": "1. Melt butter in a pan, sauté garlic briefly.\n2. Add spinach, cook until wilted.\n3. Pour in beaten eggs, scramble until just set.\n4. Season with salt and pepper. Serve immediately.",
-    "cookTimeMin": 10,
-    "imageEmoji": "🥦"
+    "imageEmoji": "🍞"
   }
 ]

@@ -14,15 +14,102 @@
     min-height: 100vh;
   }
 
+  /* --- Auth overlay --- */
+  .auth-page {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #43b692 0%, #2d8a6e 100%);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+  }
+  .auth-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.2);
+    padding: 2.5rem 2rem;
+    width: 94%;
+    max-width: 380px;
+    text-align: center;
+  }
+  .auth-card h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: .4rem; }
+  .auth-tagline { color: #888; font-size: .95rem; margin-bottom: 1.6rem; }
+  .auth-card form { display: flex; flex-direction: column; gap: .75rem; }
+  .auth-card input {
+    padding: .75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: .95rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .auth-card input:focus { border-color: #43b692; }
+  .auth-card button[type=submit] {
+    padding: .75rem;
+    background: #43b692;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s;
+    margin-top: .25rem;
+  }
+  .auth-card button[type=submit]:hover { background: #389e7d; }
+  .auth-note {
+    margin-top: 1.2rem;
+    font-size: .8rem;
+    color: #aaa;
+    line-height: 1.6;
+  }
+  .auth-error {
+    margin-top: .75rem;
+    font-size: .85rem;
+    color: #e74c3c;
+    font-weight: 500;
+  }
+
+  /* --- Header --- */
   header {
     background: linear-gradient(135deg, #43b692 0%, #2d8a6e 100%);
     color: #fff;
     padding: 1.2rem 2rem;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     box-shadow: 0 2px 8px rgba(0,0,0,.15);
   }
+  .header-center { text-align: center; flex: 1; }
   header h1 { font-size: 1.8rem; font-weight: 700; }
   header p { opacity: .85; margin-top: .3rem; font-size: .95rem; }
+
+  /* --- User chip --- */
+  .user-chip {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .6rem;
+    flex: 1;
+  }
+  .user-chip span {
+    font-size: .9rem;
+    font-weight: 600;
+    opacity: .9;
+  }
+  .user-chip button {
+    padding: .3rem .75rem;
+    background: rgba(255,255,255,.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 20px;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .user-chip button:hover { background: rgba(255,255,255,.35); }
 
   .container {
     display: flex;
@@ -68,17 +155,9 @@
   .add-form select:focus, .add-form input:focus {
     border-color: #43b692;
   }
-  .add-form select { flex: 1 1 140px; min-width: 0; }
+  .add-form #ingredientSelect { flex: 1 1 140px; min-width: 0; }
   .add-form input  { flex: 0 0 60px; text-align: center; }
-  .add-form .unit-label {
-    flex: 0 0 auto;
-    padding: .55rem .4rem;
-    font-size: .85rem;
-    color: #888;
-    font-weight: 500;
-    line-height: 1.4;
-    align-self: center;
-  }
+  .add-form #unitSelect { flex: 0 0 70px; }
   .add-form button {
     padding: .55rem 1.1rem;
     background: #43b692;
@@ -161,6 +240,11 @@
     color: #888;
     margin-bottom: .5rem;
   }
+  .recipe-source {
+    font-size: .75rem;
+    color: #bbb;
+    font-style: italic;
+  }
   .match-badge {
     display: inline-block;
     padding: .15rem .55rem;
@@ -240,6 +324,33 @@
     background: #ccc;
     cursor: not-allowed;
   }
+
+  /* --- Custom ingredients --- */
+  .custom-ing-toggle {
+    background: none;
+    border: none;
+    color: #43b692;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 0 .6rem;
+    display: block;
+  }
+  .custom-ing-toggle:hover { text-decoration: underline; }
+  .custom-ing-panel { margin-bottom: 1rem; }
+  .custom-ing-list {
+    margin-bottom: .5rem;
+  }
+  .custom-ing-item {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .3rem 0;
+    font-size: .85rem;
+  }
+  .custom-ing-item .ing-name { flex: 1; font-weight: 500; }
+  .custom-ing-item .ing-unit { color: #999; font-size: .78rem; }
+  .custom-ing-item .remove-btn { font-size: .95rem; }
 
   /* --- Scan button --- */
   .scan-btn {
@@ -470,18 +581,177 @@
     font-size: .9rem;
   }
 
+  /* --- Add Recipe button + delete --- */
+  .add-recipe-btn {
+    padding: .3rem .75rem;
+    background: #43b692;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .add-recipe-btn:hover { background: #389e7d; }
+  .delete-recipe-btn {
+    background: none;
+    border: none;
+    color: #e74c3c;
+    cursor: pointer;
+    font-size: .9rem;
+    padding: 0;
+    opacity: .55;
+    transition: opacity .15s;
+  }
+  .delete-recipe-btn:hover { opacity: 1; }
+
+  /* --- Recipe form (add recipe modal) --- */
+  .rf-row {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .7rem;
+  }
+  .rf-emoji-input {
+    width: 54px;
+    text-align: center;
+    font-size: 1.5rem;
+    padding: .3rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+  }
+  .rf-name-input, .rf-textarea, .rf-ing-name {
+    padding: .5rem .7rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: .9rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .rf-name-input:focus, .rf-textarea:focus, .rf-ing-name:focus { border-color: #43b692; }
+  .rf-name-input { flex: 1; }
+  .rf-textarea { width: 100%; resize: vertical; display: block; margin-bottom: .7rem; }
+  .rf-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: .88rem;
+    margin-bottom: .4rem;
+  }
+  .rf-add-ing-btn {
+    background: none;
+    border: none;
+    color: #43b692;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rf-ing-row {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: .35rem;
+  }
+  .rf-ing-name { flex: 1; min-width: 0; }
+  .rf-ing-count {
+    width: 55px;
+    padding: .5rem .4rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: .85rem;
+    text-align: center;
+    outline: none;
+  }
+  .rf-ing-unit {
+    padding: .5rem .3rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: .85rem;
+    outline: none;
+  }
+  .rf-hint {
+    font-size: .85rem;
+    color: #888;
+    margin-bottom: .75rem;
+    line-height: 1.5;
+  }
+  .rf-char-counter {
+    text-align: right;
+    font-size: .75rem;
+    color: #aaa;
+    margin-top: .25rem;
+    margin-bottom: .75rem;
+  }
+  .rf-char-counter.over { color: #e74c3c; }
+  .rf-parse-btn {
+    flex: 1.5;
+    padding: .6rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .rf-parse-btn:hover { opacity: .9; }
+  .rf-parse-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .rf-back-link {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: .82rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
   /* --- Responsive --- */
   @media (max-width: 768px) {
     .container { flex-direction: column; }
     .panel-left, .panel-right { flex: 1; }
+    header { padding: 1rem; }
+    .header-center p { display: none; }
   }
 </style>
 </head>
 <body>
 
+<!-- Auth overlay -->
+<div id="authPage" class="auth-page">
+  <div class="auth-card">
+    <h1>&#127859; Smart Pantry</h1>
+    <p class="auth-tagline">Your smart kitchen companion</p>
+    <form id="authForm">
+      <input id="authUsername" type="text" placeholder="Nickname or email"
+             autocomplete="username" required maxlength="64">
+      <input id="authPassword" type="password" placeholder="Password"
+             autocomplete="current-password" required minlength="1">
+      <button type="submit">Continue &#8594;</button>
+    </form>
+    <p class="auth-note">
+      One page for login and registration &mdash; the fastest possible sign-in.<br>
+      Already have an account? You'll be logged in.<br>
+      New here? Your account is created instantly.
+    </p>
+    <p id="authError" class="auth-error" hidden></p>
+  </div>
+</div>
+
 <header>
-  <h1>&#127859; Smart Pantry</h1>
-  <p>Add your ingredients and discover what you can cook</p>
+  <div style="flex:1"></div>
+  <div class="header-center" style="flex:1;text-align:center">
+    <h1>&#127859; Smart Pantry</h1>
+    <p>Add your ingredients and discover what you can cook</p>
+  </div>
+  <div id="userChip" style="display:none" class="user-chip">
+    <span id="userLabel"></span>
+    <button id="logoutBtn">Sign out</button>
+  </div>
 </header>
 
 <div class="container">
@@ -491,9 +761,31 @@
     <form class="add-form" id="addForm">
       <select id="ingredientSelect"><option value="">Loading...</option></select>
       <input type="number" id="countInput" min="1" value="1" placeholder="Qty">
-      <span class="unit-label" id="unitLabel">pcs</span>
+      <select id="unitSelect">
+        <option value="pcs">pcs</option>
+        <option value="g">g</option>
+        <option value="ml">ml</option>
+        <option value="tsp">tsp</option>
+      </select>
       <button type="submit">Add</button>
     </form>
+    <!-- Custom ingredients -->
+    <button class="custom-ing-toggle" id="customIngToggle" type="button">✦ My ingredients</button>
+    <div class="custom-ing-panel" id="customIngPanel" style="display:none">
+      <div class="custom-ing-list" id="customIngList"></div>
+      <form class="add-form" id="customIngForm">
+        <input type="text" id="customIngName" placeholder="Ingredient name" style="flex:1 1 120px">
+        <select id="customIngUnit">
+          <option value="pcs">pcs</option>
+          <option value="g">g</option>
+          <option value="ml">ml</option>
+          <option value="tsp">tsp</option>
+        </select>
+        <button type="submit">Save</button>
+      </form>
+      <p id="customIngError" style="color:#e74c3c;font-size:.8rem;margin-top:.3rem" hidden></p>
+    </div>
+
     <button class="scan-btn" id="scanBtn" style="display:none" onclick="document.getElementById('photoInput').click()">
       <span class="icon">&#128247;</span> Scan Photo
     </button>
@@ -505,9 +797,65 @@
 
   <!-- RIGHT: Recipes -->
   <div class="panel panel-right">
-    <h2>Recipe Suggestions</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <h2 style="margin-bottom:0">Recipe Suggestions</h2>
+      <button class="add-recipe-btn" id="addRecipeBtn">+ Recipe</button>
+    </div>
     <div id="recipeList">
       <p class="empty-msg">Add ingredients to see recipe matches.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Add Recipe Modal -->
+<div class="modal-overlay" id="recipeModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h3 id="recipeModalTitle">Add Recipe</h3>
+      <button class="modal-close" id="recipeModalClose">&times;</button>
+    </div>
+
+    <!-- Step 1: Paste text -->
+    <div id="rfStep1">
+      <p class="rf-hint">Paste any recipe text — AI will extract ingredients and instructions automatically.</p>
+      <textarea id="rfPasteText" class="rf-textarea" rows="9"
+        placeholder="Paste recipe here (in any language)..." maxlength="3000"></textarea>
+      <div class="rf-char-counter"><span id="rfCharCount">0</span> / 3000</div>
+      <div class="modal-actions">
+        <button type="button" class="rf-parse-btn" id="rfParseBtn">✨ Parse with AI</button>
+        <button type="button" class="btn-secondary" id="rfManualBtn">Enter manually</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Review / manual form -->
+    <div id="rfStep2" style="display:none">
+      <button type="button" class="rf-back-link" id="rfBackBtn" style="margin-bottom:.75rem">← Back</button>
+      <form id="recipeForm">
+        <div class="rf-row">
+          <input type="text" id="rfEmoji" class="rf-emoji-input" placeholder="🍽️">
+          <input type="text" id="rfName" class="rf-name-input" placeholder="Recipe name" required>
+        </div>
+        <textarea id="rfDesc" class="rf-textarea" rows="2" placeholder="Short description (optional)"></textarea>
+        <div class="rf-row" style="margin-bottom:.7rem">
+          <label style="font-size:.88rem;color:#555">Cook time (min)</label>
+          <input type="number" id="rfTime" min="0" value="30"
+            style="width:70px;padding:.45rem .5rem;border:1px solid #d1d5db;border-radius:8px;font-size:.9rem;text-align:center">
+        </div>
+        <div style="margin-bottom:.7rem">
+          <div class="rf-section-header">
+            <span>Ingredients</span>
+            <button type="button" class="rf-add-ing-btn" id="rfAddIngBtn">+ ingredient</button>
+          </div>
+          <div id="rfIngList"></div>
+          <datalist id="rfIngDatalist"></datalist>
+        </div>
+        <textarea id="rfInstructions" class="rf-textarea" rows="5"
+          placeholder="Instructions (optional)"></textarea>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Save Recipe</button>
+          <button type="button" class="btn-secondary" onclick="closeRecipeModal()">Cancel</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -532,6 +880,50 @@ let pantryItems = [];
 let suggestions = [];
 let currentDiscounts = [];
 
+// --- Auth ---
+async function checkAuth() {
+  const res = await fetch(API + '/api/auth/me');
+  if (res.ok) {
+    const data = await res.json();
+    showApp(data.user);
+  } else {
+    document.getElementById('authPage').style.display = 'flex';
+  }
+}
+
+function showApp(user) {
+  document.getElementById('authPage').style.display = 'none';
+  document.getElementById('userChip').style.display = '';
+  document.getElementById('userLabel').textContent = user.username;
+  init();
+}
+
+document.getElementById('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const body = {
+    username: document.getElementById('authUsername').value.trim(),
+    password: document.getElementById('authPassword').value
+  };
+  const res = await fetch(API + '/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (res.ok) {
+    showApp((await res.json()).user);
+  } else {
+    const err = document.getElementById('authError');
+    const data = await res.json().catch(() => ({}));
+    err.textContent = data.error || 'Login failed';
+    err.hidden = false;
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch(API + '/api/auth/logout', { method: 'POST' });
+  location.reload();
+});
+
 // --- Init ---
 async function init() {
   await loadIngredients();
@@ -548,6 +940,47 @@ async function loadDiscounts() {
   } catch(e) {
     currentDiscounts = [];
   }
+}
+
+// --- Custom ingredients ---
+document.getElementById('customIngToggle').addEventListener('click', () => {
+  const panel = document.getElementById('customIngPanel');
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? '' : 'none';
+  document.getElementById('customIngToggle').textContent = open ? '✦ My ingredients ▲' : '✦ My ingredients';
+  if (open) renderCustomIngredients();
+});
+
+document.getElementById('customIngForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('customIngName').value.trim();
+  const unit = document.getElementById('customIngUnit').value;
+  const errEl = document.getElementById('customIngError');
+  errEl.hidden = true;
+  if (!name) return;
+
+  const res = await fetch(API + '/api/ingredients', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, unit })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    errEl.textContent = data.error || 'Could not save ingredient';
+    errEl.hidden = false;
+    return;
+  }
+  knownIngredients = data;
+  renderIngredientSelect();
+  renderCustomIngredients();
+  document.getElementById('customIngName').value = '';
+});
+
+async function removeCustomIng(name) {
+  const res = await fetch(API + '/api/ingredients/' + encodeURIComponent(name), { method: 'DELETE' });
+  knownIngredients = await res.json();
+  renderIngredientSelect();
+  renderCustomIngredients();
 }
 
 // --- API calls ---
@@ -589,11 +1022,11 @@ async function removeItem(name) {
   await loadSuggestions();
 }
 
-async function cookRecipe(ingredients) {
+async function cookRecipe(recipe, ingredients) {
   const res = await fetch(API + '/api/pantry/cook', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ingredients })
+    body: JSON.stringify({ recipe, ingredients })
   });
   pantryItems = await res.json();
   renderPantry();
@@ -603,13 +1036,43 @@ async function cookRecipe(ingredients) {
 // --- Render ---
 function renderIngredientSelect() {
   const sel = document.getElementById('ingredientSelect');
+  const prev = sel.value;
   sel.innerHTML = '<option value="">Select ingredient...</option>';
-  for (const ing of knownIngredients) {
+
+  const globals = knownIngredients.filter(i => !i.custom);
+  const customs = knownIngredients.filter(i => i.custom);
+
+  for (const ing of globals) {
     const opt = document.createElement('option');
     opt.value = ing.name;
     opt.textContent = ing.name.charAt(0).toUpperCase() + ing.name.slice(1);
     sel.appendChild(opt);
   }
+  if (customs.length) {
+    const grp = document.createElement('optgroup');
+    grp.label = '✦ My ingredients';
+    for (const ing of customs) {
+      const opt = document.createElement('option');
+      opt.value = ing.name;
+      opt.textContent = ing.name.charAt(0).toUpperCase() + ing.name.slice(1);
+      grp.appendChild(opt);
+    }
+    sel.appendChild(grp);
+  }
+  if (prev) sel.value = prev;
+}
+
+function renderCustomIngredients() {
+  const customs = knownIngredients.filter(i => i.custom);
+  const list = document.getElementById('customIngList');
+  if (!customs.length) { list.innerHTML = '<p style="color:#aaa;font-size:.82rem;margin-bottom:.4rem">No custom ingredients yet.</p>'; return; }
+  list.innerHTML = customs.map(i =>
+    `<div class="custom-ing-item">
+      <span class="ing-name">✦ ${esc(i.name)}</span>
+      <span class="ing-unit">${esc(i.defaultUnit)}</span>
+      <button class="remove-btn" onclick="removeCustomIng('${esc(i.name)}')" title="Remove">×</button>
+    </div>`
+  ).join('');
 }
 
 function getDefaultUnit(name) {
@@ -660,13 +1123,14 @@ function renderSuggestions() {
       const disc = currentDiscounts.find(d => d.name === ing.name);
       if (disc) {
         const label = disc.mechanism || 'On Sale';
-        missTags += `<span class="ing-tag ing-sale">${esc(ing.name)} ${ing.count} ${esc(ing.unit || '')} &#127991; ${esc(label)}</span>`;
+        missTags += `<span class="ing-tag ing-sale">${esc(ing.name)} ${ing.count} ${esc(ing.unit || '')} <img src="/ah_logo.png" style="height:14px;vertical-align:middle;margin:0 2px"> ${esc(label)}</span>`;
       } else {
         missTags += `<span class="ing-tag ing-missing">${esc(ing.name)} ${ing.count} ${esc(ing.unit || '')}</span>`;
       }
     }
 
     const canCook = pct === 100;
+    const isUserRecipe = r.id && r.id.startsWith('u-');
     card.innerHTML = `
       <div class="recipe-header">
         <span class="recipe-emoji">${r.imageEmoji}</span>
@@ -675,15 +1139,25 @@ function renderSuggestions() {
       </div>
       <div class="recipe-meta">
         <span>&#9201; ${r.cookTimeMin} min</span>
+        <span class="recipe-source">${esc(r.source || 'from developers')}</span>
       </div>
       <div class="recipe-desc">${esc(r.description)}</div>
       <div class="ing-list">${haveTags}${missTags}</div>
       <div class="recipe-actions">
+        ${isUserRecipe ? '<button class="delete-recipe-btn" title="Delete recipe">🗑</button>' : ''}
         <button class="toggle-btn">Show instructions</button>
         <button class="cook-btn" ${canCook ? '' : 'disabled'}>${canCook ? 'Cook!' : 'Missing items'}</button>
       </div>
       <div class="recipe-instructions">${esc(r.instructions)}</div>
     `;
+
+    if (isUserRecipe) {
+      card.querySelector('.delete-recipe-btn').addEventListener('click', async () => {
+        if (!confirm(`Delete "${r.name}"?`)) return;
+        await fetch(API + '/api/recipes/' + encodeURIComponent(r.id), { method: 'DELETE' });
+        await loadSuggestions();
+      });
+    }
 
     card.querySelector('.toggle-btn').addEventListener('click', function() {
       const expanded = card.classList.toggle('expanded');
@@ -692,7 +1166,7 @@ function renderSuggestions() {
 
     card.querySelector('.cook-btn').addEventListener('click', function() {
       if (!canCook) return;
-      cookRecipe(r.ingredients);
+      cookRecipe(r.name, r.ingredients);
     });
 
     container.appendChild(card);
@@ -708,7 +1182,8 @@ function esc(str) {
 // --- Form ---
 document.getElementById('ingredientSelect').addEventListener('change', function() {
   const unit = getDefaultUnit(this.value);
-  document.getElementById('unitLabel').textContent = unit;
+  const unitSel = document.getElementById('unitSelect');
+  unitSel.value = unit;
   // Sensible default qty per unit
   const defaults = { g: 100, ml: 100, tsp: 1, pcs: 1 };
   document.getElementById('countInput').value = defaults[unit] ?? 1;
@@ -718,14 +1193,15 @@ document.getElementById('addForm').addEventListener('submit', function(e) {
   e.preventDefault();
   const sel = document.getElementById('ingredientSelect');
   const countInput = document.getElementById('countInput');
+  const unitSel = document.getElementById('unitSelect');
   const name = sel.value.trim();
   const count = parseInt(countInput.value, 10);
-  const unit = getDefaultUnit(name);
+  const unit = unitSel.value || getDefaultUnit(name);
   if (!name || !count || count < 1) return;
   addItem(name, count, unit);
   sel.value = '';
   countInput.value = '1';
-  document.getElementById('unitLabel').textContent = 'pcs';
+  unitSel.value = 'pcs';
 });
 
 // --- Scan Photo ---
@@ -875,7 +1351,7 @@ async function addScanItems() {
 
   // Add each item
   for (const item of items) {
-    await addItem(item.name, item.count);
+    await addItem(item.name, item.count, item.unit);
   }
 
   closeScanModal();
@@ -891,7 +1367,133 @@ document.getElementById('scanModal').addEventListener('click', function(e) {
   if (e.target === this) closeScanModal();
 });
 
-init();
+// --- Recipe Modal ---
+function openRecipeModal() {
+  document.getElementById('rfStep1').style.display = '';
+  document.getElementById('rfStep2').style.display = 'none';
+  document.getElementById('recipeModalTitle').textContent = 'Add Recipe';
+  document.getElementById('rfPasteText').value = '';
+  document.getElementById('rfCharCount').textContent = '0';
+  document.getElementById('rfParseBtn').disabled = false;
+  document.getElementById('rfParseBtn').textContent = '✨ Parse with AI';
+  document.getElementById('recipeModal').classList.add('active');
+}
+
+function closeRecipeModal() {
+  document.getElementById('recipeModal').classList.remove('active');
+}
+
+function showRecipeForm(data) {
+  document.getElementById('rfStep1').style.display = 'none';
+  document.getElementById('rfStep2').style.display = '';
+  document.getElementById('rfEmoji').value = data.imageEmoji || '🍽️';
+  document.getElementById('rfName').value = data.name || '';
+  document.getElementById('rfDesc').value = data.description || '';
+  document.getElementById('rfTime').value = data.cookTimeMin || 30;
+  document.getElementById('rfInstructions').value = data.instructions || '';
+  // Populate ingredients
+  document.getElementById('rfIngList').innerHTML = '';
+  const ings = data.ingredients || [];
+  if (ings.length) {
+    ings.forEach(i => rfAddIngRow(i.name, i.count, i.unit));
+  } else {
+    rfAddIngRow();
+  }
+  // Populate datalist
+  const dl = document.getElementById('rfIngDatalist');
+  dl.innerHTML = knownIngredients.map(i => `<option value="${esc(i.name)}">`).join('');
+}
+
+function rfAddIngRow(name = '', count = 1, unit = 'pcs') {
+  const row = document.createElement('div');
+  row.className = 'rf-ing-row';
+  row.innerHTML = `
+    <input type="text" list="rfIngDatalist" class="rf-ing-name" placeholder="Ingredient" value="${esc(name)}">
+    <input type="number" class="rf-ing-count rf-ing-count-field" min="1" value="${count}">
+    <select class="rf-ing-unit">
+      <option value="pcs"${unit==='pcs'?' selected':''}>pcs</option>
+      <option value="g"${unit==='g'?' selected':''}>g</option>
+      <option value="ml"${unit==='ml'?' selected':''}>ml</option>
+      <option value="tsp"${unit==='tsp'?' selected':''}>tsp</option>
+    </select>
+    <button type="button" class="remove-btn" onclick="this.closest('.rf-ing-row').remove()">×</button>
+  `;
+  document.getElementById('rfIngList').appendChild(row);
+}
+
+document.getElementById('addRecipeBtn').addEventListener('click', openRecipeModal);
+document.getElementById('recipeModalClose').addEventListener('click', closeRecipeModal);
+document.getElementById('recipeModal').addEventListener('click', function(e) {
+  if (e.target === this) closeRecipeModal();
+});
+
+document.getElementById('rfAddIngBtn').addEventListener('click', () => rfAddIngRow());
+
+document.getElementById('rfManualBtn').addEventListener('click', () => showRecipeForm({}));
+document.getElementById('rfBackBtn').addEventListener('click', () => {
+  document.getElementById('rfStep1').style.display = '';
+  document.getElementById('rfStep2').style.display = 'none';
+});
+
+// Character counter
+document.getElementById('rfPasteText').addEventListener('input', function() {
+  const len = this.value.length;
+  const el = document.getElementById('rfCharCount');
+  el.textContent = len;
+  el.parentElement.classList.toggle('over', len > 3000);
+});
+
+document.getElementById('rfParseBtn').addEventListener('click', async () => {
+  const text = document.getElementById('rfPasteText').value.trim();
+  if (!text) return;
+  const btn = document.getElementById('rfParseBtn');
+  btn.disabled = true;
+  btn.textContent = 'Parsing…';
+  const res = await fetch(API + '/api/recipes/parse', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    btn.disabled = false;
+    btn.textContent = '✨ Parse with AI';
+    alert(data.error || 'Parse failed');
+    return;
+  }
+  document.getElementById('recipeModalTitle').textContent = 'Review & Save';
+  showRecipeForm(data);
+});
+
+document.getElementById('recipeForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const ingredients = [];
+  document.querySelectorAll('#rfIngList .rf-ing-row').forEach(row => {
+    const name = row.querySelector('.rf-ing-name').value.trim();
+    const count = parseInt(row.querySelector('.rf-ing-count-field').value, 10);
+    const unit = row.querySelector('.rf-ing-unit').value;
+    if (name && count > 0) ingredients.push({ name, count, unit });
+  });
+  const recipe = {
+    name: document.getElementById('rfName').value.trim(),
+    description: document.getElementById('rfDesc').value.trim(),
+    imageEmoji: document.getElementById('rfEmoji').value.trim() || '🍽️',
+    cookTimeMin: parseInt(document.getElementById('rfTime').value, 10) || 0,
+    instructions: document.getElementById('rfInstructions').value.trim(),
+    ingredients
+  };
+  const res = await fetch(API + '/api/recipes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(recipe)
+  });
+  if (res.ok) {
+    closeRecipeModal();
+    await loadSuggestions();
+  }
+});
+
+checkAuth();
 </script>
 </body>
 </html>

@@ -49,18 +49,17 @@ func main() {
 
 	s := store.New(db, recipes, ingredients)
 
-	if cfg.PrefillPantry {
-		defaults := loadJSON[models.PantryItem](filepath.Join(cfg.DataDir, "default_pantry.json"), "default pantry")
-		s.Seed(defaults)
-	}
+	// Demo pantry seed — given to every new user on first login
+	demoPantry := []models.PantryItem{{Name: "demo-eggs", Count: 2, Unit: "pcs"}}
 
 	aiClient := ai.New(cfg.OpenAIAPIKey, cfg.OpenAIModel)
 	if !aiClient.IsConfigured() {
 		log.Println("Warning: OPENAI_API_KEY not set — photo scanning and AI discount matching disabled")
 	}
 
+	authH := &handlers.AuthHandler{Store: s, DemoPantry: demoPantry}
 	pantryH := &handlers.PantryHandler{Store: s, AI: aiClient, PromptsDir: cfg.PromptsDir}
-	recipeH := &handlers.RecipeHandler{Store: s}
+	recipeH := &handlers.RecipeHandler{Store: s, AI: aiClient}
 
 	df := discount.NewFetcher(ingredients, recipes, aiClient, cfg.PromptsDir, db, cfg.DiscountCache)
 	go df.Start(context.Background())
@@ -71,19 +70,34 @@ func main() {
 	r.Use(middleware.Recoverer)
 
 	r.Route("/api", func(r chi.Router) {
-		r.Get("/pantry", pantryH.List)
-		r.Post("/pantry", pantryH.Add)
-		r.Post("/pantry/cook", pantryH.Cook)
-		r.Delete("/pantry/{name}", pantryH.Remove)
-		r.Post("/pantry/scan", pantryH.Scan)
-
-		r.Get("/ingredients", recipeH.Ingredients)
-		r.Get("/recipes", recipeH.List)
-		r.Get("/recipes/suggest", recipeH.Suggest)
-
-		r.Get("/discounts", discountH.List)
+		// Public routes
+		r.Post("/auth/login", authH.Login)
+		r.Post("/auth/logout", authH.Logout)
 		r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusOK)
+		})
+
+		// Protected routes
+		r.Group(func(r chi.Router) {
+			r.Use(handlers.AuthMiddleware(s))
+			r.Get("/auth/me", authH.Me)
+
+			r.Get("/pantry", pantryH.List)
+			r.Post("/pantry", pantryH.Add)
+			r.Post("/pantry/cook", pantryH.Cook)
+			r.Delete("/pantry/{name}", pantryH.Remove)
+			r.Post("/pantry/scan", pantryH.Scan)
+
+			r.Get("/ingredients", recipeH.Ingredients)
+			r.Post("/ingredients", recipeH.AddCustomIngredient)
+			r.Delete("/ingredients/{name}", recipeH.RemoveCustomIngredient)
+			r.Get("/recipes", recipeH.List)
+			r.Post("/recipes", recipeH.AddUserRecipe)
+			r.Post("/recipes/parse", recipeH.ParseRecipe)
+			r.Delete("/recipes/{id}", recipeH.DeleteUserRecipe)
+			r.Get("/recipes/suggest", recipeH.Suggest)
+
+			r.Get("/discounts", discountH.List)
 		})
 	})
 

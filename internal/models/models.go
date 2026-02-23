@@ -4,6 +4,7 @@ type KnownIngredient struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	DefaultUnit string `json:"defaultUnit"`
+	Custom      bool   `json:"custom,omitempty"`
 }
 
 type Ingredient struct {
@@ -12,10 +13,16 @@ type Ingredient struct {
 	Unit  string `json:"unit"`
 }
 
+type User struct {
+	ID       int    `json:"id"`
+	Username string `json:"username"`
+}
+
 type Recipe struct {
 	ID           string       `json:"id"`
 	Name         string       `json:"name"`
 	Description  string       `json:"description"`
+	Source       string       `json:"source"`
 	Ingredients  []Ingredient `json:"ingredients"`
 	Instructions string       `json:"instructions"`
 	CookTimeMin  int          `json:"cookTimeMin"`

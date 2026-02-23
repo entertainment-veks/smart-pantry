@@ -12,7 +12,6 @@ type Config struct {
 	DBPath        string
 	DataDir       string
 	PromptsDir    string
-	PrefillPantry bool
 	DiscountCache bool // set DISCOUNT_CACHE=false to disable (useful for dev)
 }
 
@@ -26,7 +25,6 @@ func Load() Config {
 		DBPath:        getEnv("DB_PATH", "data/pantry.db"),
 		DataDir:       getEnv("DATA_DIR", "data"),
 		PromptsDir:    getEnv("PROMPTS_DIR", "data/prompts"),
-		PrefillPantry: getEnv("PREFILL_PANTRY", "false") == "true",
 		DiscountCache: getEnv("DISCOUNT_CACHE", "true") == "true",
 	}
 }

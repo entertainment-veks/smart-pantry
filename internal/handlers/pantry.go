@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -21,10 +22,12 @@ type PantryHandler struct {
 }
 
 func (h *PantryHandler) List(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, h.Store.GetPantryItems())
+	userID, _ := UserIDFromContext(r.Context())
+	writeJSON(w, http.StatusOK, h.Store.GetPantryItems(userID))
 }
 
 func (h *PantryHandler) Add(w http.ResponseWriter, r *http.Request) {
+	userID, _ := UserIDFromContext(r.Context())
 	var req struct {
 		Name  string `json:"name"`
 		Count int    `json:"count"`
@@ -38,25 +41,34 @@ func (h *PantryHandler) Add(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"name and count > 0 required"}`, http.StatusBadRequest)
 		return
 	}
-	h.Store.AddPantryItem(req.Name, req.Count, req.Unit)
-	writeJSON(w, http.StatusOK, h.Store.GetPantryItems())
+	h.Store.AddPantryItem(userID, req.Name, req.Count, req.Unit)
+	h.Store.LogEvent(userID, "add_item",
+		fmt.Sprintf(`{"name":%q,"count":%d,"unit":%q}`, req.Name, req.Count, req.Unit),
+		r.RemoteAddr, r.Header.Get("User-Agent"))
+	writeJSON(w, http.StatusOK, h.Store.GetPantryItems(userID))
 }
 
 func (h *PantryHandler) Remove(w http.ResponseWriter, r *http.Request) {
+	userID, _ := UserIDFromContext(r.Context())
 	name := chi.URLParam(r, "name")
 	if name == "" {
 		http.Error(w, `{"error":"name required"}`, http.StatusBadRequest)
 		return
 	}
-	h.Store.RemovePantryItem(name)
-	writeJSON(w, http.StatusOK, h.Store.GetPantryItems())
+	h.Store.RemovePantryItem(userID, name)
+	h.Store.LogEvent(userID, "remove_item", fmt.Sprintf(`{"name":%q}`, name),
+		r.RemoteAddr, r.Header.Get("User-Agent"))
+	writeJSON(w, http.StatusOK, h.Store.GetPantryItems(userID))
 }
 
 func (h *PantryHandler) Cook(w http.ResponseWriter, r *http.Request) {
+	userID, _ := UserIDFromContext(r.Context())
 	var req struct {
+		Recipe      string `json:"recipe"`
 		Ingredients []struct {
 			Name  string `json:"name"`
 			Count int    `json:"count"`
+			Unit  string `json:"unit"`
 		} `json:"ingredients"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -65,13 +77,17 @@ func (h *PantryHandler) Cook(w http.ResponseWriter, r *http.Request) {
 	}
 	ings := make([]models.Ingredient, len(req.Ingredients))
 	for i, v := range req.Ingredients {
-		ings[i] = models.Ingredient{Name: v.Name, Count: v.Count}
+		ings[i] = models.Ingredient{Name: v.Name, Count: v.Count, Unit: v.Unit}
 	}
-	h.Store.CookRecipe(ings)
-	writeJSON(w, http.StatusOK, h.Store.GetPantryItems())
+	h.Store.CookRecipe(userID, ings)
+	h.Store.LogEvent(userID, "cook_recipe",
+		fmt.Sprintf(`{"recipe":%q,"count":%d}`, req.Recipe, len(ings)),
+		r.RemoteAddr, r.Header.Get("User-Agent"))
+	writeJSON(w, http.StatusOK, h.Store.GetPantryItems(userID))
 }
 
 func (h *PantryHandler) Scan(w http.ResponseWriter, r *http.Request) {
+	userID, _ := UserIDFromContext(r.Context())
 	if !h.AI.IsConfigured() {
 		http.Error(w, `{"error":"photo scanning is not configured"}`, http.StatusServiceUnavailable)
 		return
@@ -147,6 +163,10 @@ func (h *PantryHandler) Scan(w http.ResponseWriter, r *http.Request) {
 			result.Recognized[i].Unit = h.Store.DefaultUnit(ing.Name)
 		}
 	}
+
+	h.Store.LogEvent(userID, "scan_photo",
+		fmt.Sprintf(`{"recognized":%d,"unrecognized":%d}`, len(result.Recognized), len(result.Unrecognized)),
+		r.RemoteAddr, r.Header.Get("User-Agent"))
 
 	writeJSON(w, http.StatusOK, result)
 }

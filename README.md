@@ -14,7 +14,7 @@ Track your kitchen ingredients, get recipe suggestions, and see what's on sale.
 
 ```bash
 docker run -p 8080:8080 -v pantry-data:/app/data \
-  -e OPENAI_API_KEY=sk-... ghcr.io/yourname/smart-pantry
+  -e OPENAI_API_KEY=sk-... ghcr.io/entertainment-veks/smart-pantry
 ```
 
 ## Manual
